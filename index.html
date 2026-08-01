@@ -1,245 +1,778 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <meta name="description" content="DARKNESS — a dark, glassmorphic web music player. Built with vanilla JavaScript, no backend.">
-  <title>DARKNESS — Web Music Player</title>
-  <link rel="icon" href="assets/icons/spark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SHABBY'S GYM — Premium fitness experience. Transform your body, transform your life. Memberships, personal training, programs and premium supplements." />
+  <meta name="keywords" content="gym, fitness, personal training, membership, protein, SHABBY'S GYM, coaching, online training" />
+  <meta name="author" content="SHABBY'S GYM" />
+  <meta name="theme-color" content="#12100b" />
+  <title>SHABBY'S GYM — Transform Your Body. Transform Your Life.</title>
+
+  <!-- Fonts: 2 families / 4 weights total (font-display: swap) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Favicon (gold, emoji-free) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFD54A'/%3E%3Cstop offset='1' stop-color='%23B8860B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='20' fill='%230A0805'/%3E%3Ctext x='50' y='68' font-family='Arial Black' font-size='52' font-weight='900' fill='url(%23g)' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body data-theme="dark">
+<body>
 
-  <a class="skip-link" href="#playlist">Skip to playlist</a>
-
-  <!-- ============ Background layer ============ -->
-  <div class="bg-scene" aria-hidden="true">
-    <div class="bg-blob bg-blob--a"></div>
-    <div class="bg-blob bg-blob--b"></div>
-    <div class="bg-blob bg-blob--c"></div>
-    <div class="bg-noise"></div>
+  <!-- ============ LOADER (skipped on repeat visits) ============ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-logo">
+        <span class="loader-logo-letter">S</span>
+        <span class="loader-logo-letter">H</span>
+        <span class="loader-logo-letter">A</span>
+        <span class="loader-logo-letter">B</span>
+        <span class="loader-logo-letter">B</span>
+        <span class="loader-logo-letter">Y</span>
+        <span class="loader-logo-apostrophe">'</span>
+        <span class="loader-logo-letter">S</span>
+      </div>
+      <div class="loader-sub">G Y M</div>
+      <div class="loader-bar"><span id="loader-progress"></span></div>
+      <div class="loader-dumbells">
+        <span class="ld-bar"></span>
+        <span class="ld-plate"></span>
+        <span class="ld-plate"></span>
+        <span class="ld-bar"></span>
+      </div>
+      <div class="loader-percent" id="loader-percent">0%</div>
+    </div>
   </div>
 
-  <!-- ============ Visually-hidden live region for playback announcements ============ -->
-  <p class="sr-only" aria-live="polite" id="aria-live" role="status"></p>
+  <!-- ============ BACKGROUND FX ============ -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
 
-  <!-- ============ Top navigation ============ -->
-  <header class="topbar" id="topbar">
-    <div class="topbar__logo" aria-label="DARKNESS home">
-      <span class="topbar__logo-mark" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>
-      </span>
-      <span class="topbar__title">DARKNESS</span>
+  <!-- ============ SCROLL PROGRESS ============ -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- ============ CUSTOM CURSOR ============ -->
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="nav-logo">
+        <span class="logo-badge">S</span>
+        <span class="logo-text">SHABBY'S <em>GYM</em></span>
+      </a>
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#facilities">Facilities</a>
+        <a href="#programs">Programs</a>
+        <a href="#membership">Membership</a>
+        <a href="#coaches">Coaches</a>
+        <a href="#products">Products</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#online">Online Training</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a href="#booking" class="btn btn-nav">Book Now</a>
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
     </div>
-
-    <div class="search" role="search">
-      <svg class="search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M20 20l-4-4"/></svg>
-      <label class="sr-only" for="search-input">Search songs</label>
-      <input id="search-input" class="search__input" type="search" placeholder="Search songs, artists, albums…" autocomplete="off" aria-describedby="search-hint">
-      <span id="search-hint" class="sr-only">Results are filtered as you type.</span>
-    </div>
-
-    <nav class="topnav" aria-label="Playlist views and settings">
-      <button type="button" id="btn-playlists" class="iconbtn" aria-label="Open custom playlists" aria-haspopup="dialog">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/><path d="M18 15l3 2-3 2v-4z"/></svg>
-      </button>
-      <button type="button" id="btn-fav-filter" class="iconbtn iconbtn--active" aria-label="Show favorite songs only" aria-pressed="false">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-8.6C1 8.4 2.8 5 6 5c2 0 3.4 1.2 4 2.5 0.6-1.3 2-2.5 4-2.5 3.2 0 5 3.4 3.3 6.4C19 15.6 12 20 12 20z"/></svg>
-      </button>
-      <button type="button" id="btn-theme" class="iconbtn" aria-label="Change theme" aria-haspopup="menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/><path d="M12 8v4l3 2"/></svg>
-      </button>
-      <button type="button" id="btn-help" class="iconbtn" aria-label="Show keyboard shortcuts help" aria-haspopup="dialog">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-1 .4-1.4 1-1.4 2.2"/><circle cx="12" cy="17.5" r="0.9"/></svg>
-      </button>
-      <button type="button" id="btn-upload" class="btn btn--upload" aria-label="Upload your own songs">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-        <span>Upload</span>
-      </button>
-      <input type="file" id="file-input" class="sr-only" accept="audio/*" multiple>
-      <div class="avatar" aria-hidden="true">D</div>
-    </nav>
   </header>
 
-  <!-- Theme picker (collapsed menu, opened by the theme button) -->
-  <section id="theme-menu" class="theme-menu popover" aria-label="Theme picker" hidden>
-    <p class="popover__title">Choose a theme</p>
-    <div class="theme-swatches" role="radiogroup" aria-label="Color theme">
-      <button type="button" class="theme-swatch" data-theme-value="dark"  role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--dark"></span>Dark</button>
-      <button type="button" class="theme-swatch" data-theme-value="light" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--light"></span>Light</button>
-      <button type="button" class="theme-swatch" data-theme-value="cyber" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--cyber"></span>Cyber</button>
-      <button type="button" class="theme-swatch" data-theme-value="purple" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--purple"></span>Purple</button>
-      <button type="button" class="theme-swatch" data-theme-value="ocean" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--ocean"></span>Ocean</button>
+  <!-- Mobile drawer backdrop -->
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+
+  <!-- Mobile drawer -->
+  <div class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#facilities">Facilities</a>
+      <a href="#programs">Programs</a>
+      <a href="#membership">Membership</a>
+      <a href="#coaches">Coaches</a>
+      <a href="#products">Products</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#online">Online Training</a>
+      <a href="#contact">Contact</a>
+      <a href="#booking" class="btn btn-nav">Book Now</a>
     </div>
-  </section>
+  </div>
 
-  <!-- ============ Hero player ============ -->
-  <main class="player" id="player">
-    <section class="hero" aria-label="Now playing">
-      <div class="hero__cover-wrap">
-        <img id="cover" class="hero__cover" src="assets/covers/song_001.svg" alt="Album cover for the current song" width="280" height="280">
-        <div class="hero__disc-shadow" aria-hidden="true"></div>
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="home">
+      <div class="hero-video-bg" aria-hidden="true">
+        <div class="hero-video-grad"></div>
+      </div>
+      <div class="hero-glow-circle c1"></div>
+      <div class="hero-glow-circle c2"></div>
+      <div class="hero-glow-circle c3"></div>
+
+      <!-- Floating draggable icons -->
+      <div class="float-icons" aria-hidden="true">
+        <span class="float-icon" data-icon="🏋️"><span class="fi-inner">🏋️</span></span>
+        <span class="float-icon" data-icon="💪"><span class="fi-inner">💪</span></span>
+        <span class="float-icon" data-icon="⚡"><span class="fi-inner">⚡</span></span>
+        <span class="float-icon" data-icon="🥤"><span class="fi-inner">🥤</span></span>
+        <span class="float-icon" data-icon="🏃"><span class="fi-inner">🏃</span></span>
+        <span class="float-icon" data-icon="❤️"><span class="fi-inner">❤️</span></span>
       </div>
 
-      <div class="hero__meta">
-        <h1 id="now-title" class="hero__title">Neon Skyline</h1>
-        <p id="now-artist" class="hero__artist">The Void Signal — Midnight Frequencies</p>
+      <div class="hero-content container">
+        <p class="hero-eyebrow reveal">#1 PREMIUM FITNESS DESTINATION</p>
+        <h1 class="hero-title reveal">
+          <span class="grad-text">SHABBY'S</span><br />
+          <span class="hero-title-2">GYM</span>
+        </h1>
+        <p class="hero-subtitle reveal">
+          <span id="type-target"></span><span class="caret">|</span>
+        </p>
+        <div class="hero-actions reveal">
+          <a href="#membership" class="btn btn-primary">Join Now</a>
+          <a href="#programs" class="btn btn-ghost">Explore Plans</a>
+          <a href="#booking" class="btn btn-outline">Book Personal Training</a>
+        </div>
+
+        <div class="hero-stats reveal">
+          <div class="stat"><span class="stat-num" data-count="5000" data-suffix="+">0</span><span class="stat-label">Members</span></div>
+          <div class="stat"><span class="stat-num" data-count="150" data-suffix="+">0</span><span class="stat-label">Machines</span></div>
+          <div class="stat"><span class="stat-num" data-count="6" data-suffix="+">0</span><span class="stat-label">Certified Coaches</span></div>
+          <div class="stat"><span class="stat-num" data-count="15" data-suffix="+">0</span><span class="stat-label">Years Experience</span></div>
+        </div>
       </div>
 
-      <div class="hero__progress">
-        <span id="time-current" class="time">0:00</span>
-        <div class="range-wrap">
-          <input type="range" id="seek" class="range range--seek" min="0" max="100" step="0.1" value="0" aria-label="Seek position">
-          <div class="range__track" aria-hidden="true"><div class="range__fill" id="seek-fill"></div></div>
-        </div>
-        <span id="time-total" class="time">0:00</span>
-      </div>
+      <a href="#about" class="hero-scroll" aria-label="Scroll to about">
+        <span class="mouse"><span class="wheel"></span></span>
+        <span>SCROLL</span>
+      </a>
+    </section>
 
-      <div class="hero__controls">
-        <div class="hero__controls-group hero__controls-group--modes">
-          <button type="button" id="btn-shuffle" class="iconbtn" aria-label="Shuffle: off" aria-pressed="false">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h2l10 8h6M3 16h2l2.4-1.9M17 6h4v4M15.4 9.9L21 5v4l-5.6 4.9"/><path d="M3 8h2l3.4 2.7"/></svg>
-          </button>
-          <button type="button" id="btn-repeat" class="iconbtn" aria-label="Repeat: off" aria-pressed="false">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V7a2 2 0 0 1 2-2h12M20 15v2a2 2 0 0 1-2 2H6"/><path d="M17 3l4 4-4 4M7 21l-4-4 4-4"/></svg>
-          </button>
+    <!-- ============ ABOUT ============ -->
+    <section class="section about" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">About Us</span>
+          <h2 class="section-title">More Than A <span class="grad-text">Gym</span> — A Movement</h2>
+          <p class="section-desc">Welcome to SHABBY'S GYM. We blend luxury, science and sweat to build the strongest version of you.</p>
         </div>
-        <div class="hero__controls-group hero__controls-group--transport">
-          <button type="button" id="btn-prev" class="iconbtn" aria-label="Previous song">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14l-9-7 9-7zM5 5h3v14H5z"/></svg>
-          </button>
-          <button type="button" id="btn-play" class="iconbtn playbtn" aria-label="Play">
-            <svg class="ico-play" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
-            <svg class="ico-pause" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
-          </button>
-          <button type="button" id="btn-next" class="iconbtn" aria-label="Next song">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14l9-7-9-7zM16 5h3v14h-3z"/></svg>
-          </button>
-        </div>
-        <div class="hero__controls-group hero__controls-group--extras">
-          <button type="button" id="btn-fav" class="iconbtn" aria-label="Add to favorites" aria-pressed="false">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-8.6C1 8.4 2.8 5 6 5c2 0 3.4 1.2 4 2.5 0.6-1.3 2-2.5 4-2.5 3.2 0 5 3.4 3.3 6.4C19 15.6 12 20 12 20z"/></svg>
-          </button>
-          <button type="button" id="btn-queue" class="iconbtn" aria-label="Show play queue" aria-expanded="false" aria-controls="queue-panel">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/><path d="M18 15l3 2-3 2v-4z"/></svg>
-          </button>
-          <button type="button" id="btn-mini" class="iconbtn" aria-label="Toggle mini player">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>
-          </button>
-          <div class="volume">
-            <button type="button" id="btn-mute" class="iconbtn" aria-label="Mute">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l4 3V7L7 10H4z"/><path d="M15 8.5a5 5 0 0 1 0 7M17.5 6a9 9 0 0 1 0 12"/></svg>
-            </button>
-            <input type="range" id="volume" class="range range--volume" min="0" max="100" step="1" value="80" aria-label="Volume">
+
+        <div class="about-grid">
+          <div class="about-media reveal">
+            <div class="about-card-3d" id="about-3d">
+              <div class="dumbbell-3d" aria-hidden="true">
+                <div class="db-handle"></div>
+                <div class="db-plate"></div><div class="db-plate"></div><div class="db-plate"></div><div class="db-plate"></div>
+                <div class="db-plate"></div><div class="db-plate"></div><div class="db-plate"></div><div class="db-plate"></div>
+              </div>
+            </div>
+            <div class="about-badge">
+              <span class="badge-num" data-count="15">0</span>
+              <span class="badge-label">Years of<br />Excellence</span>
+            </div>
+          </div>
+
+          <div class="about-copy">
+            <div class="about-card reveal">
+              <div class="about-icon">🎯</div>
+              <h3>Our Mission</h3>
+              <p>To make world-class fitness accessible to everyone through cutting-edge equipment, expert coaching and a community that never lets you quit.</p>
+            </div>
+            <div class="about-card reveal">
+              <div class="about-icon">🔭</div>
+              <h3>Our Vision</h3>
+              <p>To become the most loved premium fitness brand — where every member finishes stronger, healthier and more confident than they started.</p>
+            </div>
+            <div class="about-card reveal">
+              <div class="about-icon">🏆</div>
+              <h3>Why Choose Us</h3>
+              <ul class="about-list">
+                <li>200+ sq ft of premium training space</li>
+                <li>25+ internationally certified coaches</li>
+                <li>Personalised nutrition & recovery plans</li>
+                <li>Luxury amenities: sauna, steam, pool & cafe</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ Audio visualizer (P2) ============ -->
-    <canvas id="visualizer" class="visualizer" width="640" height="72" aria-hidden="true"></canvas>
+    <!-- ============ FACILITIES ============ -->
+    <section class="section facilities" id="facilities">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Facilities</span>
+          <h2 class="section-title">World-Class <span class="grad-text">Amenities</span></h2>
+          <p class="section-desc">Everything you need to train, recover and refuel — under one roof.</p>
+        </div>
 
-    <!-- ============ Playlist ============ -->
-    <section class="playlist" id="playlist" aria-label="Playlist">
-      <div class="playlist__head">
-        <h2 id="playlist-title">Playlist</h2>
-        <p class="playlist__count" id="playlist-count" aria-live="polite">15 songs</p>
+        <div class="grid facilities-grid">
+          <!-- 12 facility cards injected by JS -->
+        </div>
       </div>
-      <p class="playlist__empty" id="playlist-empty" hidden>No songs match your search.</p>
-      <ul class="songlist" id="songlist"></ul>
+    </section>
+
+    <!-- ============ PROGRAMS ============ -->
+    <section class="section programs" id="programs">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Programs</span>
+          <h2 class="section-title">Train With A <span class="grad-text">Purpose</span></h2>
+          <p class="section-desc">Specialised programs designed by elite coaches for every goal and every body.</p>
+        </div>
+
+        <div class="grid programs-grid">
+          <!-- 10 program cards injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MEMBERSHIP ============ -->
+    <section class="section membership" id="membership">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Membership</span>
+          <h2 class="section-title">Pick Your <span class="grad-text">Plan</span></h2>
+          <p class="section-desc">Flexible memberships priced in USDT. Pay monthly or save more with longer plans.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="price-card reveal">
+            <div class="price-card-head">
+              <h3>Basic</h3>
+              <div class="price"><span class="cur">$</span><span class="num">25</span><span class="per">/mo</span></div>
+              <span class="price-note">in USDT</span>
+            </div>
+            <ul class="price-features">
+              <li>Gym Floor Access</li>
+              <li class="off">Personal Trainer</li>
+              <li class="off">Diet Plan</li>
+              <li>Locker Facility</li>
+              <li class="off">Swimming Pool</li>
+              <li class="off">Sauna &amp; Steam</li>
+              <li class="off">Protein Discount</li>
+            </ul>
+            <a href="#booking" class="btn btn-outline w-full">Book Now</a>
+          </article>
+
+          <article class="price-card popular reveal">
+            <span class="pop-tag">MOST POPULAR</span>
+            <div class="price-card-head">
+              <h3>Standard</h3>
+              <div class="price"><span class="cur">$</span><span class="num">45</span><span class="per">/mo</span></div>
+              <span class="price-note">in USDT</span>
+            </div>
+            <ul class="price-features">
+              <li>Gym Floor Access</li>
+              <li>2 Personal Training Sessions</li>
+              <li class="off">Diet Plan</li>
+              <li>Locker Facility</li>
+              <li>Swimming Pool</li>
+              <li class="off">Sauna &amp; Steam</li>
+              <li>10% Protein Discount</li>
+            </ul>
+            <a href="#booking" class="btn btn-primary w-full">Book Now</a>
+          </article>
+
+          <article class="price-card reveal">
+            <div class="price-card-head">
+              <h3>Premium</h3>
+              <div class="price"><span class="cur">$</span><span class="num">75</span><span class="per">/mo</span></div>
+              <span class="price-note">in USDT</span>
+            </div>
+            <ul class="price-features">
+              <li>Gym Floor Access</li>
+              <li>4 Personal Training Sessions</li>
+              <li>Custom Diet Plan</li>
+              <li>Premium Locker</li>
+              <li>Swimming Pool</li>
+              <li>Sauna &amp; Steam</li>
+              <li>15% Protein Discount</li>
+            </ul>
+            <a href="#booking" class="btn btn-outline w-full">Book Now</a>
+          </article>
+
+          <article class="price-card reveal">
+            <div class="price-card-head">
+              <h3>Elite</h3>
+              <div class="price"><span class="cur">$</span><span class="num">120</span><span class="per">/mo</span></div>
+              <span class="price-note">in USDT</span>
+            </div>
+            <ul class="price-features">
+              <li>24/7 Gym Floor Access</li>
+              <li>Unlimited PT Sessions</li>
+              <li>Custom Diet Plan</li>
+              <li>VIP Locker + Towel Service</li>
+              <li>Swimming Pool</li>
+              <li>Sauna, Steam &amp; Recovery</li>
+              <li>25% Protein Discount</li>
+            </ul>
+            <a href="#booking" class="btn btn-outline w-full">Book Now</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COACHES ============ -->
+    <section class="section coaches" id="coaches">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Coaches</span>
+          <h2 class="section-title">Meet The <span class="grad-text">Elite Team</span></h2>
+          <p class="section-desc">Internationally certified coaches who will push you past your limits.</p>
+        </div>
+
+        <div class="grid coaches-grid">
+          <!-- injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BOOKING ============ -->
+    <section class="section booking" id="booking">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Booking</span>
+          <h2 class="section-title">Book Personal <span class="grad-text">Training</span></h2>
+          <p class="section-desc">Sessions from <strong>$35 / session (USDT)</strong>. Fill in the form and our team will confirm your booking within 24 hours.</p>
+        </div>
+
+        <form class="booking-form reveal" id="booking-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="bk-name">Full Name</label>
+              <input type="text" id="bk-name" name="name" placeholder="John Carter" />
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="bk-email">Email</label>
+              <input type="email" id="bk-email" name="email" placeholder="you@email.com" />
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="bk-phone">Phone</label>
+              <input type="tel" id="bk-phone" name="phone" placeholder="+1 555 000 1234" />
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="bk-age">Age</label>
+              <input type="number" id="bk-age" name="age" min="12" max="90" placeholder="25" />
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="bk-gender">Gender</label>
+              <select id="bk-gender" name="gender">
+                <option value="">Select…</option>
+                <option>Male</option><option>Female</option><option>Other</option>
+              </select>
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="bk-goal">Fitness Goal</label>
+              <select id="bk-goal" name="goal">
+                <option value="">Select…</option>
+                <option>Weight Loss</option><option>Muscle Gain</option><option>Strength</option>
+                <option>Endurance</option><option>Flexibility</option><option>General Fitness</option>
+              </select>
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="bk-coach">Preferred Coach</label>
+              <select id="bk-coach" name="coach">
+                <option value="">Select…</option>
+                <option>Marcus Reed</option><option>Sofia Almeida</option><option>David Chen</option>
+                <option>Elena Petrova</option><option>Jamal Carter</option><option>Nina Okafor</option>
+              </select>
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="bk-date">Preferred Date</label>
+              <input type="date" id="bk-date" name="date" />
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="bk-time">Preferred Time</label>
+              <input type="time" id="bk-time" name="time" />
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="bk-workout">Workout Preference</label>
+              <select id="bk-workout" name="workout">
+                <option value="">Select…</option>
+                <option>Strength</option><option>Cardio</option><option>Hybrid</option>
+                <option>CrossFit</option><option>Yoga / Mobility</option>
+              </select>
+              <small class="err"></small>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Training Type</label>
+            <div class="radio-row">
+              <label class="radio-pill"><input type="radio" name="trainType" value="Online" /> Online</label>
+              <label class="radio-pill"><input type="radio" name="trainType" value="Offline" /> Offline</label>
+            </div>
+            <small class="err"></small>
+          </div>
+
+          <div class="field">
+            <label for="bk-msg">Message</label>
+            <textarea id="bk-msg" name="message" rows="3" placeholder="Tell us about your fitness journey…"></textarea>
+            <small class="err"></small>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full submit-btn">Submit Booking</button>
+        </form>
+
+        <div class="success-msg" id="success-msg">
+          <div class="success-ring">
+            <svg viewBox="0 0 52 52" class="checkmark"><circle cx="26" cy="26" r="24" fill="none"/><path fill="none" d="M14 27l8 8 16-16"/></svg>
+          </div>
+          <h3>Booking Confirmed!</h3>
+          <p>Thank you! Our team will contact you within 24 hours to finalise your session.</p>
+          <button class="btn btn-outline" id="success-close">Book Another</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ONLINE TRAINING ============ -->
+    <section class="section online" id="online">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Online Training</span>
+          <h2 class="section-title">Train Anywhere. <span class="grad-text">Coached Daily.</span></h2>
+          <p class="section-desc">World-class coaching delivered straight to your phone, wherever you are.</p>
+        </div>
+
+        <div class="online-grid">
+          <div class="online-card reveal"><div class="online-photo" style="background-image:url('images/Live Sessions.jpg')"></div><div class="online-icon">📡</div><h3>Live Sessions</h3><p>Join real-time group and 1-on-1 video sessions.</p></div>
+          <div class="online-card reveal"><div class="online-photo" style="background-image:url('images/Recorded Videos.jpg')"></div><div class="online-icon">🎬</div><h3>Recorded Videos</h3><p>Hundreds of on-demand workout videos.</p></div>
+          <div class="online-card reveal"><div class="online-photo" style="background-image:url('images/Workout plan .jpg')"></div><div class="online-icon">📋</div><h3>Workout Plans</h3><p>Programs updated weekly to keep you progressing.</p></div>
+          <div class="online-card reveal"><div class="online-photo" style="background-image:url('images/Diets Plans.jpg')"></div><div class="online-icon">🥗</div><h3>Diet Plans</h3><p>Macro-counted meal plans built for your goal.</p></div>
+          <div class="online-card reveal"><div class="online-photo" style="background-image:url('images/Progress Tracking.jpg')"></div><div class="online-icon">📈</div><h3>Progress Tracking</h3><p>Charts, check-ins and coach feedback in-app.</p></div>
+          <div class="online-card reveal"><div class="online-photo" style="background-image:url('images/Video Consultation.jpg')"></div><div class="online-icon">🎥</div><h3>Video Consultation</h3><p>Monthly deep-dive calls with your coach.</p></div>
+        </div>
+
+        <div class="online-pricing reveal">
+          <div class="op-price">From <span class="price"><span class="cur">$</span><span class="num">19</span></span> / month <span class="op-note">in USDT</span></div>
+          <a href="#booking" class="btn btn-primary">Join Online</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCTS (placeholder brands) ============ -->
+    <section class="section products" id="products">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Store</span>
+          <h2 class="section-title">Premium <span class="grad-text">Supplements</span> &amp; Gear</h2>
+          <p class="section-desc">Quality nutrition and training gear. Prices in USDT.</p>
+        </div>
+
+        <div class="grid products-grid" id="products-grid">
+          <!-- injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CALCULATORS ============ -->
+    <section class="section calculators" id="calculators">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Tools</span>
+          <h2 class="section-title">Fitness <span class="grad-text">Calculators</span></h2>
+          <p class="section-desc">Know your numbers. Train smarter.</p>
+        </div>
+
+        <div class="calc-grid">
+          <!-- BMI -->
+          <div class="calc-card reveal">
+            <h3>BMI Calculator</h3>
+            <div class="gauge">
+              <div class="gauge-arc">
+                <div class="gauge-needle" id="bmi-needle"></div>
+              </div>
+              <div class="gauge-center">
+                <span class="gauge-value" id="bmi-value">--</span>
+                <span class="gauge-label" id="bmi-cat">Enter details</span>
+              </div>
+            </div>
+            <div class="calc-form">
+              <div class="field">
+                <label for="bmi-height">Height (cm)</label>
+                <input type="number" id="bmi-height" min="50" max="280" placeholder="175" />
+              </div>
+              <div class="field">
+                <label for="bmi-weight">Weight (kg)</label>
+                <input type="number" id="bmi-weight" min="20" max="400" placeholder="75" />
+              </div>
+              <button class="btn btn-primary w-full" id="bmi-calc">Calculate</button>
+            </div>
+            <div class="calc-tips" id="bmi-tips"></div>
+          </div>
+
+          <!-- Calorie -->
+          <div class="calc-card reveal">
+            <h3>Calorie Calculator</h3>
+            <div class="calorie-result" id="calorie-result">
+              <span class="cr-num" id="cal-value">0</span>
+              <span class="cr-label">kcal / day</span>
+            </div>
+            <div class="calc-form">
+              <div class="form-grid">
+                <div class="field"><label for="cal-age">Age</label><input type="number" id="cal-age" min="10" max="100" placeholder="28" /></div>
+                <div class="field">
+                  <label for="cal-gender">Gender</label>
+                  <select id="cal-gender"><option value="">—</option><option>Male</option><option>Female</option></select>
+                </div>
+                <div class="field"><label for="cal-height">Height (cm)</label><input type="number" id="cal-height" min="50" max="280" placeholder="175" /></div>
+                <div class="field"><label for="cal-weight">Weight (kg)</label><input type="number" id="cal-weight" min="20" max="400" placeholder="75" /></div>
+                <div class="field">
+                  <label for="cal-activity">Activity</label>
+                  <select id="cal-activity">
+                    <option value="1.2">Sedentary</option>
+                    <option value="1.375">Light (1-3 days)</option>
+                    <option value="1.55" selected>Moderate (3-5 days)</option>
+                    <option value="1.725">Very Active (6-7 days)</option>
+                    <option value="1.9">Athlete</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cal-goal">Goal</label>
+                  <select id="cal-goal">
+                    <option value="-500">Lose Weight</option>
+                    <option value="0" selected>Maintain</option>
+                    <option value="300">Gain Muscle</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary w-full" id="cal-calc">Calculate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRANSFORMATION GALLERY ============ -->
+    <section class="section transforms" id="transforms">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Transformations</span>
+          <h2 class="section-title">Real People. <span class="grad-text">Real Results.</span></h2>
+          <p class="section-desc">Drag the slider to see how far they came.</p>
+        </div>
+        <div class="tfs-grid" id="tfs-grid">
+          <!-- injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TESTIMONIALS ============ -->
+    <section class="section testimonials" id="testimonials">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Testimonials</span>
+          <h2 class="section-title">What Members <span class="grad-text">Say</span></h2>
+        </div>
+        <div class="tst-carousel reveal" id="tst-carousel">
+          <button class="tst-arrow prev" id="tst-prev" aria-label="Previous">‹</button>
+          <div class="tst-track" id="tst-track">
+            <!-- injected by JS -->
+          </div>
+          <button class="tst-arrow next" id="tst-next" aria-label="Next">›</button>
+        </div>
+        <div class="tst-dots" id="tst-dots"></div>
+      </div>
+    </section>
+
+    <!-- ============ GALLERY ============ -->
+    <section class="section gallery" id="gallery">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Gallery</span>
+          <h2 class="section-title">Inside <span class="grad-text">SHABBY'S</span></h2>
+          <p class="section-desc">A look at the energy, the equipment and the people.</p>
+        </div>
+
+        <div class="gallery-filters reveal">
+          <button class="gfilter active" data-filter="all">All</button>
+          <button class="gfilter" data-filter="Workout">Workout</button>
+          <button class="gfilter" data-filter="Equipment">Equipment</button>
+          <button class="gfilter" data-filter="Events">Events</button>
+          <button class="gfilter" data-filter="Yoga">Yoga</button>
+          <button class="gfilter" data-filter="CrossFit">CrossFit</button>
+        </div>
+
+        <div class="grid gallery-grid" id="gallery-grid">
+          <!-- injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image lightbox">
+      <button class="lightbox-close" id="lb-close" aria-label="Close">✕</button>
+      <button class="lightbox-nav prev" id="lb-prev" aria-label="Previous">‹</button>
+      <figure class="lightbox-figure">
+        <div class="lb-visual" id="lb-visual"></div>
+        <figcaption id="lb-caption"></figcaption>
+      </figure>
+      <button class="lightbox-nav next" id="lb-next" aria-label="Next">›</button>
+    </div>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section faq" id="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">FAQ</span>
+          <h2 class="section-title">Frequently Asked <span class="grad-text">Questions</span></h2>
+        </div>
+        <div class="faq-list reveal">
+          <div class="faq-item">
+            <button class="faq-q">How do I become a member?</button>
+            <div class="faq-a"><p>Simply pick a membership plan above and hit Book Now. Our team finalises your activation within 24 hours.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Is there a refund policy?</button>
+            <div class="faq-a"><p>Yes. Monthly plans can be cancelled anytime with no penalties. Annual plans include a 14-day money-back guarantee.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Are the trainers certified?</button>
+            <div class="faq-a"><p>Every SHABBY'S coach holds internationally recognised certifications (ACE, NASM, ISSA) with 5+ years of coaching experience.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Do you offer online classes?</button>
+            <div class="faq-a"><p>Absolutely. We offer live video sessions, recorded workouts and full online coaching from just $19/month (USDT).</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Can I get a personalised diet plan?</button>
+            <div class="faq-a"><p>Premium and Elite memberships include a custom diet plan from our in-house nutritionists, updated monthly.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Are supplements authentic?</button>
+            <div class="faq-a"><p>100%. Our store stocks only quality-controlled brands — see the store section for the current range.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section contact" id="contact">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">Contact</span>
+          <h2 class="section-title">Get In <span class="grad-text">Touch</span></h2>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info reveal">
+            <div class="ci-item"><span class="ci-icon">📞</span><div><h4>Phone</h4><p>+1 (555) 123-4567</p></div></div>
+            <div class="ci-item"><span class="ci-icon">✉️</span><div><h4>Email</h4><p>hello@shabbysgym.com</p></div></div>
+            <div class="ci-item"><span class="ci-icon">📍</span><div><h4>Address</h4><p>88 Iron Avenue, Fitness District, NYC</p></div></div>
+            <div class="ci-item"><span class="ci-icon">🕐</span><div><h4>Working Hours</h4><p>Mon–Sat: 5:00 AM – 11:00 PM<br />Sun: 7:00 AM – 9:00 PM</p></div></div>
+
+            <div class="contact-map">
+              <iframe title="SHABBY'S GYM location map" src="https://www.openstreetmap.org/export/embed.html?bbox=-74.0080%2C40.7120%2C-73.9980%2C40.7220&amp;layer=mapnik&amp;marker=40.7170%2C-74.0030" loading="lazy"></iframe>
+            </div>
+
+            <div class="socials">
+              <a href="#" aria-label="Instagram" class="soc">📷</a>
+              <a href="#" aria-label="Facebook" class="soc">👍</a>
+              <a href="#" aria-label="YouTube" class="soc">▶️</a>
+              <a href="#" aria-label="X" class="soc">🐦</a>
+              <a href="#" aria-label="WhatsApp" class="soc">💬</a>
+            </div>
+          </div>
+
+          <form class="contact-form reveal" id="contact-form" novalidate>
+            <h3>Send a Message</h3>
+            <div class="field">
+              <label for="cf-name">Name</label>
+              <input type="text" id="cf-name" placeholder="Your name" />
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="cf-email">Email</label>
+              <input type="email" id="cf-email" placeholder="you@email.com" />
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="cf-subject">Subject</label>
+              <input type="text" id="cf-subject" placeholder="Subject" />
+              <small class="err"></small>
+            </div>
+            <div class="field">
+              <label for="cf-message">Message</label>
+              <textarea id="cf-message" rows="4" placeholder="Write your message…"></textarea>
+              <small class="err"></small>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">Send Message</button>
+          </form>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- ============ Queue panel (P2) ============ -->
-  <aside class="queue" id="queue-panel" aria-label="Up next" hidden>
-    <div class="queue__head">
-      <h2>Up next</h2>
-      <button type="button" id="btn-queue-close" class="iconbtn" aria-label="Close queue">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <ol class="queuelist" id="queuelist"></ol>
-    <p class="queue__hint">Drag playlist rows to reorder the queue.</p>
-  </aside>
-
-  <!-- ============ Mini player (P2) ============ -->
-  <div class="miniplayer" id="miniplayer" hidden>
-    <img id="mini-cover" class="miniplayer__cover" src="assets/covers/song_001.svg" alt="" width="44" height="44">
-    <div class="miniplayer__meta">
-      <p id="mini-title" class="miniplayer__title">Neon Skyline</p>
-      <div class="miniplayer__progress">
-        <span id="mini-time" class="miniplayer__time">0:00 / 0:00</span>
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer" id="footer">
+    <div class="container footer-grid">
+      <div class="f-col">
+        <a href="#home" class="nav-logo"><span class="logo-badge">S</span><span class="logo-text">SHABBY'S <em>GYM</em></span></a>
+        <p>Premium fitness. Premium community. Train like a champion at SHABBY'S GYM.</p>
+        <div class="socials">
+          <a href="#" aria-label="Instagram" class="soc">📷</a>
+          <a href="#" aria-label="Facebook" class="soc">👍</a>
+          <a href="#" aria-label="YouTube" class="soc">▶️</a>
+          <a href="#" aria-label="X" class="soc">🐦</a>
+        </div>
+      </div>
+      <div class="f-col">
+        <h4>Quick Links</h4>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#membership">Membership</a>
+        <a href="#coaches">Coaches</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="f-col">
+        <h4>Programs</h4>
+        <a href="#programs">Muscle Gain</a>
+        <a href="#programs">Weight Loss</a>
+        <a href="#programs">CrossFit</a>
+        <a href="#programs">Athletic Training</a>
+      </div>
+      <div class="f-col">
+        <h4>Products</h4>
+        <a href="#products">Protein Powder</a>
+        <a href="#products">Pre Workout</a>
+        <a href="#products">Creatine</a>
+        <a href="#products">Gym Gear</a>
+      </div>
+      <div class="f-col">
+        <h4>Newsletter</h4>
+        <p>Get workouts, nutrition tips &amp; exclusive offers.</p>
+        <form class="newsletter" id="newsletter-form">
+          <input type="email" placeholder="Your email" aria-label="Email" required />
+          <button type="submit" class="btn btn-primary" aria-label="Subscribe">→</button>
+        </form>
       </div>
     </div>
-    <button type="button" id="mini-play" class="iconbtn" aria-label="Play">
-      <svg class="ico-play" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
-      <svg class="ico-pause" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
-    </button>
-    <button type="button" id="mini-close" class="iconbtn" aria-label="Exit mini player">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-  </div>
-
-  <!-- ============ Toasts (P2) ============ -->
-  <div class="toasts" id="toasts" aria-live="polite" aria-label="Notifications"></div>
-
-  <!-- ============ Help overlay (P2: keyboard shortcuts) ============ -->
-  <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
-    <div class="dialog__head">
-      <h2 id="help-title">Keyboard shortcuts</h2>
-      <button type="button" id="btn-help-close" class="iconbtn" aria-label="Close help">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
+    <div class="footer-bottom">
+      <p>© <span id="year"></span> SHABBY'S GYM. All rights reserved. Prices in USDT.</p>
+      <p>Crafted with 💜 &amp; intensity.</p>
     </div>
-    <table class="shortcuts" aria-label="Keyboard shortcuts">
-      <tbody>
-        <tr><th scope="row">Space</th><td>Play / pause</td></tr>
-        <tr><th scope="row">← / →</th><td>Seek −5s / +5s</td></tr>
-        <tr><th scope="row">↑ / ↓</th><td>Volume +5% / −5%</td></tr>
-        <tr><th scope="row">F</th><td>Toggle favorite</td></tr>
-        <tr><th scope="row">N</th><td>Next song</td></tr>
-        <tr><th scope="row">P</th><td>Previous song</td></tr>
-        <tr><th scope="row">R</th><td>Cycle repeat mode</td></tr>
-        <tr><th scope="row">S</th><td>Toggle shuffle</td></tr>
-        <tr><th scope="row">M</th><td>Toggle mini player</td></tr>
-        <tr><th scope="row">U</th><td>Upload songs</td></tr>
-        <tr><th scope="row">/</th><td>Focus search</td></tr>
-        <tr><th scope="row">?</th><td>Show this help</td></tr>
-      </tbody>
-    </table>
-  </dialog>
+  </footer>
 
-  <!-- ============ Custom playlists dialog (P2) ============ -->
-  <dialog id="playlists-dialog" class="dialog" aria-labelledby="playlists-title">
-    <div class="dialog__head">
-      <h2 id="playlists-title">Custom playlists</h2>
-      <button type="button" id="btn-playlists-close" class="iconbtn" aria-label="Close playlists">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <form id="playlist-create-form" class="create-form">
-      <label for="playlist-name-input">New playlist name</label>
-      <div class="create-form__row">
-        <input id="playlist-name-input" type="text" maxlength="40" placeholder="e.g. Late-night drive" required>
-        <button type="submit" class="btn btn--primary">Create</button>
-      </div>
-    </form>
-    <p class="playlists__hint">While a custom playlist is open, clicking a song's heart adds it to that playlist instead of favorites.</p>
-    <ul class="playlists" id="playlists-list"></ul>
-  </dialog>
+  <!-- Back to top -->
+  <button class="back-top" id="back-top" aria-label="Back to top">↑</button>
 
-  <!-- ============ Hidden audio element ============ -->
-  <audio id="audio" preload="metadata"></audio>
-
-  <!-- ============ Module bootstrap only — no app logic inline ============ -->
-  <script src="data/songs.js"></script>
-  <script src="js/storageManager.js"></script>
-  <script src="js/themeManager.js"></script>
-  <script src="js/audioController.js"></script>
-  <script src="js/searchManager.js"></script>
-  <script src="js/playlistManager.js"></script>
-  <script src="js/uiController.js"></script>
-  <script src="js/app.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
