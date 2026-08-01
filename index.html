@@ -1,989 +1,245 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shabab's Organization — Animal Welfare & Rescue, Pakistan</title>
-  <meta name="description" content="Shabab's Organization rescues, protects, and rehomes abandoned, injured, and abused animals across Pakistan. Donate, volunteer, or adopt today.">
-  <meta name="theme-color" content="#0A192F">
-
-  <!-- Fonts: self-hosted (drop the .woff2 files into /fonts/{Poppins,Inter}/ per fonts/README.md).
-       font-display: swap in CSS prevents invisible-text layout shift. -->
-  <link rel="preload" href="fonts/Inter/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/Poppins/Poppins-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-
-  <!-- Favicon: inline paw SVG, no extra request -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232563EB' d='M8.5 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm7 0a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM3.3 15.8c1.4-1.2 3.6-1.1 4.9.3 1.5 1.5 2.9 3.2 3.8 3.2s2.3-1.7 3.8-3.2c1.3-1.4 3.5-1.5 4.9-.3 1.8 1.5 1.8 4.1 0 5.6-1.4 1.2-3.4 1.1-4.7-.2-1.2-1.2-2.4-2.2-4-2.2s-2.8 1-4 2.2c-1.3 1.3-3.3 1.4-4.7.2-1.8-1.5-1.8-4.1 0-5.6Z'/%3E%3C/svg%3E">
-
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="DARKNESS — a dark, glassmorphic web music player. Built with vanilla JavaScript, no backend.">
+  <title>DARKNESS — Web Music Player</title>
+  <link rel="icon" href="assets/icons/spark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-theme="dark">
 
-  <!-- ========== 1. LOADING SCREEN (first paint only, max ~900ms) ========== -->
-  <div id="loader" role="status" aria-label="Loading">
-    <div class="loader-paw" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="64" height="64"><path fill="#60A5FA" d="M8.5 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm7 0a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM3.3 15.8c1.4-1.2 3.6-1.1 4.9.3 1.5 1.5 2.9 3.2 3.8 3.2s2.3-1.7 3.8-3.2c1.3-1.4 3.5-1.5 4.9-.3 1.8 1.5 1.8 4.1 0 5.6-1.4 1.2-3.4 1.1-4.7-.2-1.2-1.2-2.4-2.2-4-2.2s-2.8 1-4 2.2c-1.3 1.3-3.3 1.4-4.7.2-1.8-1.5-1.8-4.1 0-5.6Z"/></svg>
-    </div>
-    <p>Shabab's Organization</p>
+  <a class="skip-link" href="#playlist">Skip to playlist</a>
+
+  <!-- ============ Background layer ============ -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-blob bg-blob--a"></div>
+    <div class="bg-blob bg-blob--b"></div>
+    <div class="bg-blob bg-blob--c"></div>
+    <div class="bg-noise"></div>
   </div>
 
-  <!-- ========== SCROLL PROGRESS BAR ========== -->
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"><span id="scrollProgressBar"></span></div>
+  <!-- ============ Visually-hidden live region for playback announcements ============ -->
+  <p class="sr-only" aria-live="polite" id="aria-live" role="status"></p>
 
-  <!-- ========== 2. STICKY NAVBAR ========== -->
-  <header class="navbar" id="navbar">
-    <nav class="nav-inner container" aria-label="Main navigation">
-      <a class="brand" href="#home" aria-label="Shabab's Organization — home">
-        <span class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M8.5 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm7 0a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM3.3 15.8c1.4-1.2 3.6-1.1 4.9.3 1.5 1.5 2.9 3.2 3.8 3.2s2.3-1.7 3.8-3.2c1.3-1.4 3.5-1.5 4.9-.3 1.8 1.5 1.8 4.1 0 5.6-1.4 1.2-3.4 1.1-4.7-.2-1.2-1.2-2.4-2.2-4-2.2s-2.8 1-4 2.2c-1.3 1.3-3.3 1.4-4.7.2-1.8-1.5-1.8-4.1 0-5.6Z"/></svg>
-        </span>
-        <span class="brand-text">Shabab's <strong>Organization</strong></span>
-      </a>
+  <!-- ============ Top navigation ============ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__logo" aria-label="DARKNESS home">
+      <span class="topbar__logo-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>
+      </span>
+      <span class="topbar__title">DARKNESS</span>
+    </div>
 
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#home" class="nav-link active">Home</a></li>
-        <li><a href="#about" class="nav-link">About</a></li>
-        <li><a href="#programs" class="nav-link">Programs</a></li>
-        <li><a href="#stats" class="nav-link">Stats</a></li>
-        <li><a href="#stories" class="nav-link">Stories</a></li>
-        <li><a href="#donate" class="nav-link">Donate</a></li>
-        <li><a href="#volunteer" class="nav-link">Volunteer</a></li>
-        <li><a href="#events" class="nav-link">Events</a></li>
-        <li><a href="#contact" class="nav-link">Contact</a></li>
-      </ul>
+    <div class="search" role="search">
+      <svg class="search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M20 20l-4-4"/></svg>
+      <label class="sr-only" for="search-input">Search songs</label>
+      <input id="search-input" class="search__input" type="search" placeholder="Search songs, artists, albums…" autocomplete="off" aria-describedby="search-hint">
+      <span id="search-hint" class="sr-only">Results are filtered as you type.</span>
+    </div>
 
-      <div class="nav-actions">
-        <a href="#donate" class="btn btn-coral btn-sm nav-donate">Donate</a>
-        <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
+    <nav class="topnav" aria-label="Playlist views and settings">
+      <button type="button" id="btn-playlists" class="iconbtn" aria-label="Open custom playlists" aria-haspopup="dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/><path d="M18 15l3 2-3 2v-4z"/></svg>
+      </button>
+      <button type="button" id="btn-fav-filter" class="iconbtn iconbtn--active" aria-label="Show favorite songs only" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-8.6C1 8.4 2.8 5 6 5c2 0 3.4 1.2 4 2.5 0.6-1.3 2-2.5 4-2.5 3.2 0 5 3.4 3.3 6.4C19 15.6 12 20 12 20z"/></svg>
+      </button>
+      <button type="button" id="btn-theme" class="iconbtn" aria-label="Change theme" aria-haspopup="menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/><path d="M12 8v4l3 2"/></svg>
+      </button>
+      <button type="button" id="btn-help" class="iconbtn" aria-label="Show keyboard shortcuts help" aria-haspopup="dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-1 .4-1.4 1-1.4 2.2"/><circle cx="12" cy="17.5" r="0.9"/></svg>
+      </button>
+      <button type="button" id="btn-upload" class="btn btn--upload" aria-label="Upload your own songs">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <span>Upload</span>
+      </button>
+      <input type="file" id="file-input" class="sr-only" accept="audio/*" multiple>
+      <div class="avatar" aria-hidden="true">D</div>
     </nav>
   </header>
 
-  <main id="main">
+  <!-- Theme picker (collapsed menu, opened by the theme button) -->
+  <section id="theme-menu" class="theme-menu popover" aria-label="Theme picker" hidden>
+    <p class="popover__title">Choose a theme</p>
+    <div class="theme-swatches" role="radiogroup" aria-label="Color theme">
+      <button type="button" class="theme-swatch" data-theme-value="dark"  role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--dark"></span>Dark</button>
+      <button type="button" class="theme-swatch" data-theme-value="light" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--light"></span>Light</button>
+      <button type="button" class="theme-swatch" data-theme-value="cyber" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--cyber"></span>Cyber</button>
+      <button type="button" class="theme-swatch" data-theme-value="purple" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--purple"></span>Purple</button>
+      <button type="button" class="theme-swatch" data-theme-value="ocean" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--ocean"></span>Ocean</button>
+    </div>
+  </section>
 
-    <!-- ========== 3. HERO ========== -->
-    <section class="hero" id="home">
-      <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
-      <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-paw" aria-hidden="true">🐾</span> Non-profit Animal Welfare Organization</p>
-          <h1>Every Animal Deserves <span class="text-gradient">Love, Care</span> &amp; A Safe Home</h1>
-          <p class="hero-sub">Shabab's Organization is dedicated to rescuing, protecting, and providing lifelong care for abandoned, injured, and abused animals.</p>
-          <div class="hero-cta">
-            <a href="#donate" class="btn btn-coral btn-lg">Donate Now</a>
-            <a href="#volunteer" class="btn btn-outline btn-lg">Become a Volunteer</a>
-          </div>
-          <ul class="hero-badges" aria-label="Quick highlights">
-            <li><span class="badge">🐾 12,500+ Rescued</span></li>
-            <li><span class="badge">🐕 8,700+ Adopted</span></li>
-            <li><span class="badge">🏙️ 40 Cities</span></li>
-          </ul>
-        </div>
-
-        <div class="hero-visual" aria-hidden="true">
-          <img class="hero-animal hero-dog" src="images/hero/dog.svg" alt="" width="180" height="180" fetchpriority="high">
-          <img class="hero-animal hero-cat" src="images/hero/cat.svg" alt="" width="150" height="150" loading="lazy">
-          <img class="hero-animal hero-rabbit" src="images/hero/rabbit.svg" alt="" width="140" height="140" loading="lazy">
-          <img class="hero-animal hero-bird" src="images/hero/bird.svg" alt="" width="130" height="130" loading="lazy">
-          <div class="hero-ring" aria-hidden="true"></div>
-        </div>
+  <!-- ============ Hero player ============ -->
+  <main class="player" id="player">
+    <section class="hero" aria-label="Now playing">
+      <div class="hero__cover-wrap">
+        <img id="cover" class="hero__cover" src="assets/covers/song_001.svg" alt="Album cover for the current song" width="280" height="280">
+        <div class="hero__disc-shadow" aria-hidden="true"></div>
       </div>
-      <a href="#about" class="hero-scroll" aria-label="Scroll to About section"><span></span></a>
-    </section>
 
-    <!-- ========== 4. ABOUT / WHO WE ARE ========== -->
-    <section class="section" id="about">
-      <div class="container about-grid">
-        <div class="about-media reveal">
-          <div class="about-img-wrap">
-            <img src="images/animals/about-worker.svg" alt="Shabab's rescue worker comforting a rescued dog" width="420" height="420" loading="lazy">
-            <img src="images/animals/about-cat.svg" alt="A shelter cat waiting for a forever home" width="420" height="420" loading="lazy">
-          </div>
-        </div>
-        <div class="about-copy">
-          <p class="eyebrow">Who We Are</p>
-          <h2>Protecting Animals Across Pakistan</h2>
-          <p>Shabab's Organization is a non-profit animal welfare organization founded with one mission: to rescue, rehabilitate, protect, and rehome animals in need. We believe every animal deserves compassion, medical care, shelter, and a loving family.</p>
-          <div class="mini-cards">
-            <article class="mini-card reveal">
-              <span class="mini-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-              </span>
-              <h3>Our Mission</h3>
-              <p>Rescue, heal, and rehome every animal in need.</p>
-            </article>
-            <article class="mini-card reveal">
-              <span class="mini-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 15h-2v-2h2Zm0-4h-2V7h2Z"/></svg>
-              </span>
-              <h3>Our Vision</h3>
-              <p>A world where every animal lives free from fear and neglect.</p>
-            </article>
-            <article class="mini-card reveal">
-              <span class="mini-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54Z"/></svg>
-              </span>
-              <h3>Our Values</h3>
-              <p>Love, compassion, integrity and transparency guide us.</p>
-            </article>
-          </div>
-        </div>
+      <div class="hero__meta">
+        <h1 id="now-title" class="hero__title">Neon Skyline</h1>
+        <p id="now-artist" class="hero__artist">The Void Signal — Midnight Frequencies</p>
       </div>
-    </section>
 
-    <!-- ========== 5. MISSION & VISION (side-by-side) ========== -->
-    <section class="section section-alt" id="mission">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow">What Drives Us</p>
-          <h2>Mission &amp; Vision</h2>
+      <div class="hero__progress">
+        <span id="time-current" class="time">0:00</span>
+        <div class="range-wrap">
+          <input type="range" id="seek" class="range range--seek" min="0" max="100" step="0.1" value="0" aria-label="Seek position">
+          <div class="range__track" aria-hidden="true"><div class="range__fill" id="seek-fill"></div></div>
         </div>
-        <div class="split-cards">
-          <article class="glass-card reveal">
-            <h3><span class="mini-icon" aria-hidden="true">🎯</span> Our Mission</h3>
-            <ul class="check-list">
-              <li>Rescue abandoned animals</li>
-              <li>Provide emergency medical care</li>
-              <li>Find forever homes</li>
-              <li>Promote adoption</li>
-              <li>End animal cruelty</li>
-              <li>Educate communities</li>
-              <li>Encourage responsible pet ownership</li>
-            </ul>
-          </article>
-          <article class="glass-card glass-accent reveal">
-            <h3><span class="mini-icon" aria-hidden="true">👁️</span> Our Vision</h3>
-            <blockquote>
-              <p>A world where every animal lives free from fear, hunger, neglect, and abuse.</p>
-            </blockquote>
-            <p class="muted">Every shelter we build, every rescue we run, and every family we help adopt moves us closer to that world.</p>
-          </article>
-        </div>
+        <span id="time-total" class="time">0:00</span>
       </div>
-    </section>
 
-    <!-- ========== 6. CORE VALUES (10 cards) ========== -->
-    <section class="section" id="values">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow">Our Foundation</p>
-          <h2>Core Values</h2>
-          <p>The principles that guide every rescue, treatment, and adoption.</p>
+      <div class="hero__controls">
+        <div class="hero__controls-group hero__controls-group--modes">
+          <button type="button" id="btn-shuffle" class="iconbtn" aria-label="Shuffle: off" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h2l10 8h6M3 16h2l2.4-1.9M17 6h4v4M15.4 9.9L21 5v4l-5.6 4.9"/><path d="M3 8h2l3.4 2.7"/></svg>
+          </button>
+          <button type="button" id="btn-repeat" class="iconbtn" aria-label="Repeat: off" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V7a2 2 0 0 1 2-2h12M20 15v2a2 2 0 0 1-2 2H6"/><path d="M17 3l4 4-4 4M7 21l-4-4 4-4"/></svg>
+          </button>
         </div>
-        <div class="values-grid">
-          <article class="value-card reveal"><span class="value-num" aria-hidden="true">01</span><h3>Love</h3><p>Every animal is treated with unconditional care and affection, no matter their past.</p></article>
-          <article class="value-card reveal"><span class="value-num" aria-hidden="true">02</span><h3>Compassion</h3><p>We respond to every animal's suffering with empathy and immediate action.</p></article>
-          <article class="value-card reveal"><span class="value-num" aria-hidden="true">03</span><h3>Integrity</h3><p>We do the right thing for animals even when nobody is watching.</p></article>
-          <article class="value-card reveal"><span class="value-num" aria-hidden="true">04</span><h3>Transparency</h3><p>Every donation and outcome is reported openly to our community.</p></article>
-          <article class="value-card reveal"><span class="value-num" aria-hidden="true">05</span><h3>Respect</h3><p>We honour the dignity of every animal and every human who supports us.</p></article>
-          <article class="value-card reveal"><span class="value-num" aria-hidden="true">06</span><h3>Care</h3><p>Attention to detail in feeding, medicine, shelter, and follow-up visits.</p></article>
-          <article class="value-card reveal"><span class="value-num" aria-hidden="true">07</span><h3>Hope</h3><p>We give second chances to animals others have given up on.</p></article>
-          <article class="value-card reveal"><span class="value-num" aria-hidden="true">08</span><h3>Responsibility</h3><p>We take full ownership of every life that enters our shelters.</p></article>
-          <article class="value-card reveal"><span class="value-num" aria-hidden="true">09</span><h3>Kindness</h3><p>Small acts of kindness add up to a lifetime of change.</p></article>
-          <article class="value-card reveal"><span class="value-num" aria-hidden="true">10</span><h3>Community</h3><p>We grow stronger through our volunteers, partners, and supporters.</p></article>
+        <div class="hero__controls-group hero__controls-group--transport">
+          <button type="button" id="btn-prev" class="iconbtn" aria-label="Previous song">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14l-9-7 9-7zM5 5h3v14H5z"/></svg>
+          </button>
+          <button type="button" id="btn-play" class="iconbtn playbtn" aria-label="Play">
+            <svg class="ico-play" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+            <svg class="ico-pause" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          </button>
+          <button type="button" id="btn-next" class="iconbtn" aria-label="Next song">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14l9-7-9-7zM16 5h3v14h-3z"/></svg>
+          </button>
         </div>
-      </div>
-    </section>
-
-    <!-- ========== 7. RESCUE PROGRAMS (6 cards) ========== -->
-    <section class="section section-alt" id="programs">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow">How We Help</p>
-          <h2>Rescue Programs</h2>
-          <p>Six focused programs working together to protect animals at every stage.</p>
-        </div>
-        <div class="programs-grid">
-          <article class="program-card reveal">
-            <span class="program-icon" aria-hidden="true">🚑</span>
-            <h3>Animal Rescue</h3>
-            <ul class="check-list">
-              <li>Emergency rescue response</li>
-              <li>Road-accident recovery</li>
-              <li>Abandoned pet intake</li>
-              <li>Wildlife rescue support</li>
-            </ul>
-          </article>
-          <article class="program-card reveal">
-            <span class="program-icon" aria-hidden="true">💉</span>
-            <h3>Medical Care</h3>
-            <ul class="check-list">
-              <li>Full vaccination drives</li>
-              <li>Life-saving surgeries</li>
-              <li>Emergency treatment</li>
-              <li>Ongoing health monitoring</li>
-            </ul>
-          </article>
-          <article class="program-card reveal">
-            <span class="program-icon" aria-hidden="true">🏡</span>
-            <h3>Adoption</h3>
-            <ul class="check-list">
-              <li>Smart pet–family matching</li>
-              <li>Adoption counseling</li>
-              <li>Home inspections</li>
-              <li>Follow-up visits</li>
-            </ul>
-          </article>
-          <article class="program-card reveal">
-            <span class="program-icon" aria-hidden="true">🏠</span>
-            <h3>Shelter</h3>
-            <ul class="check-list">
-              <li>Safe, clean housing</li>
-              <li>Balanced nutrition</li>
-              <li>Dedicated play areas</li>
-              <li>Daily loving care</li>
-            </ul>
-          </article>
-          <article class="program-card reveal">
-            <span class="program-icon" aria-hidden="true">🎓</span>
-            <h3>Education</h3>
-            <ul class="check-list">
-              <li>School awareness programs</li>
-              <li>Community workshops</li>
-              <li>Pet care training</li>
-              <li>Humane values for youth</li>
-            </ul>
-          </article>
-          <article class="program-card reveal">
-            <span class="program-icon" aria-hidden="true">🦉</span>
-            <h3>Wildlife Protection</h3>
-            <ul class="check-list">
-              <li>Habitat preservation</li>
-              <li>Injured wildlife rescue</li>
-              <li>Conservation partnerships</li>
-              <li>Anti-poaching advocacy</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 8. IMPACT — real reporting-style stats ========== -->
-    <section class="section section-stats" id="stats">
-      <div class="container">
-        <div class="section-head section-head-light reveal">
-          <p class="eyebrow">Our Impact</p>
-          <h2>The Difference We Make</h2>
-          <p>Since 2011, we have measured every rescue, treatment, and adoption. Here is the picture of what your support makes possible.</p>
-        </div>
-
-        <!-- Highlight callout -->
-        <div class="impact-callout reveal">
-          <span class="impact-callout-icon" aria-hidden="true">🏅</span>
-          <p><strong>Since 2011</strong> we have been Pakistan's growing safety net for abandoned and injured animals.</p>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-card reveal" data-count="14200" data-suffix="+">
-            <span class="stat-icon" aria-hidden="true">🐾</span>
-            <p class="stat-value" aria-live="polite">0+</p>
-            <p class="stat-label">Animals Rescued</p>
-            <p class="stat-context">Every rescue starts with a call on our 24/7 helpline.</p>
-          </div>
-          <div class="stat-card reveal" data-count="9700" data-suffix="+">
-            <span class="stat-icon" aria-hidden="true">🏡</span>
-            <p class="stat-value" aria-live="polite">0+</p>
-            <p class="stat-label">Adopted Into Homes</p>
-            <p class="stat-context">68% adoption rate — each new family passes a home inspection.</p>
-          </div>
-          <div class="stat-card reveal" data-count="23800" data-suffix="+">
-            <span class="stat-icon" aria-hidden="true">💉</span>
-            <p class="stat-value" aria-live="polite">0+</p>
-            <p class="stat-label">Medical Treatments</p>
-            <p class="stat-context">Surgeries, vaccinations &amp; emergency care by our vet team.</p>
-          </div>
-          <div class="stat-card reveal" data-count="5100" data-suffix="+">
-            <span class="stat-icon" aria-hidden="true">🩹</span>
-            <p class="stat-value" aria-live="polite">0+</p>
-            <p class="stat-label">Spay / Neuter Surgeries</p>
-            <p class="stat-context">Preventing thousands of future strays on our streets.</p>
-          </div>
-          <div class="stat-card reveal" data-count="38000" data-suffix="+">
-            <span class="stat-icon" aria-hidden="true">🥣</span>
-            <p class="stat-value" aria-live="polite">0+</p>
-            <p class="stat-label">Meals Served</p>
-            <p class="stat-context">Balanced nutrition for shelter residents, every single day.</p>
-          </div>
-          <div class="stat-card reveal" data-count="1870" data-suffix="+">
-            <span class="stat-icon" aria-hidden="true">🤝</span>
-            <p class="stat-value" aria-live="polite">0+</p>
-            <p class="stat-label">Active Volunteers</p>
-            <p class="stat-context">Supported by 900+ trained rescue responders across the country.</p>
-          </div>
-          <div class="stat-card reveal" data-count="25">
-            <span class="stat-icon" aria-hidden="true">🏠</span>
-            <p class="stat-value" aria-live="polite">0</p>
-            <p class="stat-label">Shelters &amp; Partner Sites</p>
-            <p class="stat-context">Operating in 40+ cities, from Islamabad to Karachi.</p>
-          </div>
-          <div class="stat-card reveal" data-count="15" data-suffix="+">
-            <span class="stat-icon" aria-hidden="true">📅</span>
-            <p class="stat-value" aria-live="polite">0+</p>
-            <p class="stat-label">Years of Service</p>
-            <p class="stat-context">And a school program reaching 12,000+ children on animal welfare.</p>
-          </div>
-        </div>
-
-        <!-- Breakdown chips -->
-        <div class="impact-breakdown reveal">
-          <span class="chip">🐕 9,200+ dogs rehomed</span>
-          <span class="chip">🐈 5,300+ cats rehomed</span>
-          <span class="chip">🦉 1,600+ wildlife rescues</span>
-          <span class="chip">🧑‍🏫 12,000+ students educated</span>
-          <span class="chip">🚐 40+ rescue vehicles</span>
-          <span class="chip">🏥 6 full-service clinics</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 9. SUCCESS STORIES ========== -->
-    <section class="section" id="stories">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow">Happy Endings</p>
-          <h2>Success Stories</h2>
-          <p>Hover a card to read the full rescue story.</p>
-        </div>
-        <div class="stories-grid">
-          <article class="story-card reveal">
-            <figure class="story-figure">
-              <img src="images/animals/Bella.jpg" alt="Bella, the dog rescued after a road accident, with her new family" width="422" height="562" loading="lazy">
-              <figcaption>
-                <h3>Bella</h3>
-                <p>Saved after a road accident. Now happily adopted with a family in Islamabad.</p>
-                <span class="tag tag-green">Adopted</span>
-              </figcaption>
-            </figure>
-          </article>
-          <article class="story-card reveal">
-            <figure class="story-figure">
-              <img src="images/animals/Rokcy.jpg" alt="Rocky, the rescued therapy dog, on a volunteer visit" width="736" height="981" loading="lazy">
-              <figcaption>
-                <h3>Rocky</h3>
-                <p>Rescued from an abusive home. Fully recovered, now a therapy-visit volunteer dog.</p>
-                <span class="tag tag-blue">Therapy Dog</span>
-              </figcaption>
-            </figure>
-          </article>
-          <article class="story-card reveal">
-            <figure class="story-figure">
-              <img src="images/animals/Milo.jpg" alt="Milo, the kitten found abandoned, now at home with his new family" width="466" height="586" loading="lazy">
-              <figcaption>
-                <h3>Milo</h3>
-                <p>Found abandoned as a kitten. Now living with a loving family and two feline siblings.</p>
-                <span class="tag tag-gold">Adopted</span>
-              </figcaption>
-            </figure>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 10. DONATION PANEL ========== -->
-    <section class="section section-donate" id="donate">
-      <div class="container">
-        <div class="donate-panel reveal">
-          <div class="donate-head">
-            <p class="eyebrow">Support Us</p>
-            <h2>Your Donation Saves Lives</h2>
-            <p>100% of your gift goes directly to food, medicine, and shelter for animals in need.</p>
-          </div>
-
-          <div class="donate-progress" role="progressbar" aria-valuemin="0" aria-valuemax="12000000" aria-valuenow="9000000" aria-label="Quarterly fundraising goal progress">
-            <div class="donate-progress-labels">
-              <span id="donateRaised">₨9,000,000</span>
-              <span id="donateGoal">Goal: ₨12,000,000 this quarter</span>
-            </div>
-            <div class="donate-progress-track"><span class="donate-progress-fill" id="donateProgressFill"></span></div>
-          </div>
-
-          <form id="donateForm" class="donate-form" novalidate>
-            <fieldset class="donate-amounts">
-              <legend class="sr-only">Choose a donation amount</legend>
-              <div class="amount-options">
-                <label class="amount-option"><input type="radio" name="amount" value="500"><span>₨500</span></label>
-                <label class="amount-option"><input type="radio" name="amount" value="1000" checked><span>₨1,000</span></label>
-                <label class="amount-option"><input type="radio" name="amount" value="2500"><span>₨2,500</span></label>
-                <label class="amount-option"><input type="radio" name="amount" value="5000"><span>₨5,000</span></label>
-              </div>
-              <div class="custom-amount">
-                <label for="customAmount">Custom amount</label>
-                <div class="input-symbol">
-                  <span aria-hidden="true">₨</span>
-                  <input type="number" id="customAmount" min="100" step="1" placeholder="Enter any amount">
-                </div>
-                <p class="form-error" id="customAmountError" role="alert"></p>
-              </div>
-            </fieldset>
-
-            <!-- Payment method (demo selection — no real charge is made) -->
-            <fieldset class="donate-payment">
-              <legend>Payment method</legend>
-              <div class="payment-options">
-                <label class="payment-option">
-                  <input type="radio" name="payment" value="card" checked>
-                  <span class="payment-card">💳 Card</span>
-                </label>
-                <label class="payment-option">
-                  <input type="radio" name="payment" value="paypal">
-                  <span class="payment-card">🅿️ PayPal</span>
-                </label>
-                <label class="payment-option">
-                  <input type="radio" name="payment" value="jazzcash">
-                  <span class="payment-card">📱 JazzCash</span>
-                </label>
-                <label class="payment-option">
-                  <input type="radio" name="payment" value="easypaisa">
-                  <span class="payment-card">🏦 Easypaisa</span>
-                </label>
-              </div>
-              <p class="form-error" id="paymentError" role="alert"></p>
-            </fieldset>
-
-            <button type="submit" class="btn btn-coral btn-lg btn-block" data-ripple>Donate Now</button>
-            <!-- DEMO MODE: no payment backend is configured for this portfolio build.
-                 On submit we validate the amount and open a "Thank you" confirmation modal.
-                 For a real deployment, replace the submit handler with a link/redirect to
-                 a Stripe Payment Link, PayPal.me, or JazzCash/Easypaisa payment page. -->
-            <p class="demo-note">Demo build — no live payment processed.</p>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 11. VOLUNTEER + FORM ========== -->
-    <section class="section section-alt" id="volunteer">
-      <div class="container volunteer-grid">
-        <div class="volunteer-copy">
-          <p class="eyebrow">Join the Mission</p>
-          <h2>Become a Volunteer</h2>
-          <p>Give a few hours and change a life forever. Our volunteers feed, clean, socialize, and help run adoption days.</p>
-          <ul class="check-list">
-            <li><strong>Benefits:</strong> training, community, and the joy of making a difference</li>
-            <li><strong>Training provided:</strong> animal handling, first aid, shelter protocols</li>
-            <li><strong>Community events:</strong> adoption camps, drives, workshops</li>
-          </ul>
-          <blockquote class="quote">
-            <p>"I've volunteered with several organizations, and the structure and care here stand out."</p>
-            <footer>— Sara Malik, Volunteer</footer>
-          </blockquote>
-        </div>
-
-        <!-- Volunteer form → Formspree endpoint. Replace formspreeId before deployment.
-             Backend: Formspree (free tier, works with plain fetch()). -->
-        <form id="volunteerForm" class="glass-form reveal" novalidate data-endpoint="https://formspree.io/f/YOUR_FORM_ID">
-          <h3>Volunteer Application</h3>
-          <div class="form-row">
-            <div class="form-field">
-              <label for="vName">Full Name <span aria-hidden="true">*</span></label>
-              <input type="text" id="vName" name="name" autocomplete="name" required>
-              <p class="form-error" aria-live="polite"></p>
-            </div>
-            <div class="form-field">
-              <label for="vEmail">Email <span aria-hidden="true">*</span></label>
-              <input type="email" id="vEmail" name="email" autocomplete="email" required>
-              <p class="form-error" aria-live="polite"></p>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-field">
-              <label for="vPhone">Phone <span aria-hidden="true">*</span></label>
-              <input type="tel" id="vPhone" name="phone" autocomplete="tel" required>
-              <p class="form-error" aria-live="polite"></p>
-            </div>
-            <div class="form-field">
-              <label for="vCity">City <span aria-hidden="true">*</span></label>
-              <input type="text" id="vCity" name="city" autocomplete="address-level2" required>
-              <p class="form-error" aria-live="polite"></p>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-field">
-              <label for="vAvailability">Availability <span aria-hidden="true">*</span></label>
-              <select id="vAvailability" name="availability" required>
-                <option value="">Select…</option>
-                <option value="weekdays">Weekdays</option>
-                <option value="weekends">Weekends</option>
-                <option value="both">Both</option>
-              </select>
-              <p class="form-error" aria-live="polite"></p>
-            </div>
-            <div class="form-field">
-              <label for="vSkills">Skills / Interests</label>
-              <textarea id="vSkills" name="skills" rows="3" placeholder="Vet care, animal handling, events, transport…"></textarea>
-              <p class="form-error" aria-live="polite"></p>
-            </div>
-          </div>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-royal btn-lg" data-ripple>Submit Application</button>
-            <p class="form-status" id="volunteerStatus" role="status" aria-live="polite"></p>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- ========== 12. UPCOMING EVENTS (5 cards) ========== -->
-    <section class="section" id="events">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow">Mark Your Calendar</p>
-          <h2>Upcoming Events</h2>
-          <p>Join us in person — everyone is welcome.</p>
-        </div>
-        <div class="events-grid">
-          <article class="event-card reveal">
-            <div class="event-date"><span class="event-day">15</span><span class="event-month">Aug</span></div>
-            <div class="event-body">
-              <h3>Animal Adoption Camp</h3>
-              <p class="event-meta">⏰ 10:00 AM · 📍 Islamabad F-9 Park</p>
-              <button class="btn btn-outline btn-sm" data-ripple data-register="Animal Adoption Camp">Register</button>
-            </div>
-          </article>
-          <article class="event-card reveal">
-            <div class="event-date"><span class="event-day">22</span><span class="event-month">Aug</span></div>
-            <div class="event-body">
-              <h3>Pet Vaccination Drive</h3>
-              <p class="event-meta">⏰ 9:00 AM · 📍 Shabab's Shelter, Sector G-10</p>
-              <button class="btn btn-outline btn-sm" data-ripple data-register="Pet Vaccination Drive">Register</button>
-            </div>
-          </article>
-          <article class="event-card reveal">
-            <div class="event-date"><span class="event-day">05</span><span class="event-month">Sep</span></div>
-            <div class="event-body">
-              <h3>Wildlife Awareness Seminar</h3>
-              <p class="event-meta">⏰ 3:00 PM · 📍 Islamabad Wildlife Center</p>
-              <button class="btn btn-outline btn-sm" data-ripple data-register="Wildlife Awareness Seminar">Register</button>
-            </div>
-          </article>
-          <article class="event-card reveal">
-            <div class="event-date"><span class="event-day">20</span><span class="event-month">Sep</span></div>
-            <div class="event-body">
-              <h3>Fundraising Marathon</h3>
-              <p class="event-meta">⏰ 6:00 AM · 📍 Jinnah Sports Stadium</p>
-              <button class="btn btn-outline btn-sm" data-ripple data-register="Fundraising Marathon">Register</button>
-            </div>
-          </article>
-          <article class="event-card reveal">
-            <div class="event-date"><span class="event-day">03</span><span class="event-month">Oct</span></div>
-            <div class="event-body">
-              <h3>Pet Care Workshop</h3>
-              <p class="event-meta">⏰ 11:00 AM · 📍 Community Hall, Blue Area</p>
-              <button class="btn btn-outline btn-sm" data-ripple data-register="Pet Care Workshop">Register</button>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 13. LATEST NEWS (4 cards) ========== -->
-    <section class="section section-alt" id="news">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow">Stay Updated</p>
-          <h2>Latest News</h2>
-        </div>
-        <div class="news-grid">
-          <article class="news-card reveal">
-            <div class="news-thumb">
-              <img src="images/news/rescue-mission.svg" alt="Rescue team on a mission in Rawalpindi" loading="lazy">
-            </div>
-            <div class="news-body">
-              <span class="tag tag-blue">Rescue</span>
-              <h3>New Rescue Mission Launches in Rawalpindi</h3>
-              <p>Shabab's Organization expands rescue operations to cover more of the twin cities after a rise in reported strays.</p>
-              <!-- KNOWN LIMITATION: no blog exists yet, so "Read More" links to the contact section. -->
-              <a href="#contact" class="link-arrow">Read More →</a>
-            </div>
-          </article>
-          <article class="news-card reveal">
-            <div class="news-thumb">
-              <img src="images/news/shelter-expansion.svg" alt="Newly expanded shelter wing with kennels" loading="lazy">
-            </div>
-            <div class="news-body">
-              <span class="tag tag-green">Shelter</span>
-              <h3>Shelter Expansion Complete</h3>
-              <p>Our main shelter now has double the capacity, with new medical and play facilities.</p>
-              <a href="#contact" class="link-arrow">Read More →</a>
-            </div>
-          </article>
-          <article class="news-card reveal">
-            <div class="news-thumb">
-              <img src="images/news/volunteer-awards.svg" alt="Volunteers receiving their of-the-year awards" loading="lazy">
-            </div>
-            <div class="news-body">
-              <span class="tag tag-gold">Volunteers</span>
-              <h3>Volunteer of the Year Awards</h3>
-              <p>Celebrating the 50 volunteers who logged the most hours this year.</p>
-              <a href="#contact" class="link-arrow">Read More →</a>
-            </div>
-          </article>
-          <article class="news-card reveal">
-            <div class="news-thumb">
-              <img src="images/news/medical-camp.svg" alt="Free medical camp for community pets" loading="lazy">
-            </div>
-            <div class="news-body">
-              <span class="tag tag-coral">Medical</span>
-              <h3>Free Medical Camp This Weekend</h3>
-              <p>Free vaccinations and checkups for community pets, no appointment needed.</p>
-              <a href="#contact" class="link-arrow">Read More →</a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 14. TESTIMONIALS CAROUSEL ========== -->
-    <section class="section section-stats" id="testimonials">
-      <div class="container">
-        <div class="section-head section-head-light reveal">
-          <p class="eyebrow">Kind Words</p>
-          <h2>What Our Community Says</h2>
-        </div>
-        <div class="carousel reveal" id="testimonialCarousel" aria-roledescription="carousel" aria-label="Testimonials">
-          <button class="carousel-btn carousel-prev" id="prevSlide" aria-label="Previous testimonial">‹</button>
-          <div class="carousel-viewport" id="carouselViewport">
-            <div class="carousel-track" id="carouselTrack">
-              <figure class="testimonial" role="group" aria-roledescription="slide" aria-label="Testimonial 1 of 4">
-                <img class="testimonial-avatar" src="images/gallery/avatar-1.svg" alt="Portrait of Ayesha Raza, adopter" loading="lazy">
-                <div class="stars" aria-label="Rated 5 out of 5 stars">★★★★★</div>
-                <blockquote>"The team helped us find the perfect match for our family. Bella has been the sweetest addition."</blockquote>
-                <figcaption><strong>Ayesha Raza</strong> · Adopter</figcaption>
-              </figure>
-              <figure class="testimonial" role="group" aria-roledescription="slide" aria-label="Testimonial 2 of 4">
-                <img class="testimonial-avatar" src="images/gallery/avatar-2.svg" alt="Portrait of Dr. Hamza Khan, veterinarian partner" loading="lazy">
-                <div class="stars" aria-label="Rated 5 out of 5 stars">★★★★★</div>
-                <blockquote>"Their commitment to animal welfare and medical follow-through is genuinely rare to see in this space."</blockquote>
-                <figcaption><strong>Dr. Hamza Khan</strong> · Veterinarian Partner</figcaption>
-              </figure>
-              <figure class="testimonial" role="group" aria-roledescription="slide" aria-label="Testimonial 3 of 4">
-                <img class="testimonial-avatar" src="images/gallery/avatar-3.svg" alt="Portrait of Sara Malik, volunteer" loading="lazy">
-                <div class="stars" aria-label="Rated 5 out of 5 stars">★★★★★</div>
-                <blockquote>"I've volunteered with several organizations, and the structure and care here stand out."</blockquote>
-                <figcaption><strong>Sara Malik</strong> · Volunteer</figcaption>
-              </figure>
-              <figure class="testimonial" role="group" aria-roledescription="slide" aria-label="Testimonial 4 of 4">
-                <img class="testimonial-avatar" src="images/gallery/avatar-4.svg" alt="Portrait of Bilal Ahmed, monthly sponsor" loading="lazy">
-                <div class="stars" aria-label="Rated 5 out of 5 stars">★★★★★</div>
-                <blockquote>"Seeing the impact reports every quarter makes me confident my donations are making a real difference."</blockquote>
-                <figcaption><strong>Bilal Ahmed</strong> · Monthly Sponsor</figcaption>
-              </figure>
-            </div>
-          </div>
-          <button class="carousel-btn carousel-next" id="nextSlide" aria-label="Next testimonial">›</button>
-          <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Choose testimonial"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 15. MEET OUR TEAM (6 cards) ========== -->
-    <section class="section" id="team">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow">The People Behind the Paws</p>
-          <h2>Meet Our Team</h2>
-        </div>
-        <div class="team-grid">
-          <article class="team-card reveal">
-            <img src="images/team/Shabab%20ali%20.jpg" alt="Portrait of Shabab Ali, Founder" width="260" height="260" loading="lazy">
-            <h3>Shabab Ali</h3>
-            <p class="team-role">Founder</p>
-            <div class="team-social">
-              <a href="#" aria-label="Shabab Ali on LinkedIn" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5ZM.5 8h4V23H.5Zm7.5 0h3.8v2.05h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V23h-4v-7.6c0-1.8-.03-4.12-2.5-4.12-2.5 0-2.9 1.96-2.9 3.99V23H8Z"/></svg></a>
-              <a href="#" aria-label="Shabab Ali on Instagram" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07Zm0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0Z"/></svg></a>
-            </div>
-          </article>
-          <article class="team-card reveal">
-            <img src="images/team/Dr.%20Nadia%20Farooq.jpg" alt="Portrait of Dr. Nadia Farooq, Veterinarian" width="260" height="260" loading="lazy">
-            <h3>Dr. Nadia Farooq</h3>
-            <p class="team-role">Veterinarian</p>
-            <div class="team-social">
-              <a href="#" aria-label="Dr. Nadia Farooq on LinkedIn" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5ZM.5 8h4V23H.5Zm7.5 0h3.8v2.05h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V23h-4v-7.6c0-1.8-.03-4.12-2.5-4.12-2.5 0-2.9 1.96-2.9 3.99V23H8Z"/></svg></a>
-              <a href="#" aria-label="Dr. Nadia Farooq on Instagram" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07Zm0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0Z"/></svg></a>
-            </div>
-          </article>
-          <article class="team-card reveal">
-            <img src="images/team/Mujeeb%20ur%20rehman%20.jpg" alt="Portrait of Mujeeb Ur Rehamn, Volunteer Coordinator" width="260" height="260" loading="lazy">
-            <h3>Mujeeb Ur Rehamn</h3>
-            <p class="team-role">Volunteer Coordinator</p>
-            <div class="team-social">
-              <a href="#" aria-label="Mujeeb Ur Rehamn on LinkedIn" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5ZM.5 8h4V23H.5Zm7.5 0h3.8v2.05h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V23h-4v-7.6c0-1.8-.03-4.12-2.5-4.12-2.5 0-2.9 1.96-2.9 3.99V23H8Z"/></svg></a>
-              <a href="#" aria-label="Mujeeb Ur Rehamn on Instagram" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07Zm0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0Z"/></svg></a>
-            </div>
-          </article>
-          <article class="team-card reveal">
-            <img src="images/team/Zainab%20Iqbal.jpg" alt="Portrait of Zainab Iqbal, Rescue Officer" width="260" height="260" loading="lazy">
-            <h3>Zainab Iqbal</h3>
-            <p class="team-role">Rescue Officer</p>
-            <div class="team-social">
-              <a href="#" aria-label="Zainab Iqbal on LinkedIn" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5ZM.5 8h4V23H.5Zm7.5 0h3.8v2.05h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V23h-4v-7.6c0-1.8-.03-4.12-2.5-4.12-2.5 0-2.9 1.96-2.9 3.99V23H8Z"/></svg></a>
-              <a href="#" aria-label="Zainab Iqbal on Instagram" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07Zm0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0Z"/></svg></a>
-            </div>
-          </article>
-          <article class="team-card reveal">
-            <img src="images/team/Usman%20khan.jpg" alt="Portrait of Usman Khan, Animal Care Specialist" width="260" height="260" loading="lazy">
-            <h3>Usman Khan</h3>
-            <p class="team-role">Animal Care Specialist</p>
-            <div class="team-social">
-              <a href="#" aria-label="Usman Khan on LinkedIn" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5ZM.5 8h4V23H.5Zm7.5 0h3.8v2.05h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V23h-4v-7.6c0-1.8-.03-4.12-2.5-4.12-2.5 0-2.9 1.96-2.9 3.99V23H8Z"/></svg></a>
-              <a href="#" aria-label="Usman Khan on Instagram" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07Zm0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0Z"/></svg></a>
-            </div>
-          </article>
-          <article class="team-card reveal">
-            <img src="images/team/Maryam%20Umer.jpg" alt="Portrait of Maryam Umer, Marketing Manager" width="260" height="260" loading="lazy">
-            <h3>Maryam Umer</h3>
-            <p class="team-role">Marketing Manager</p>
-            <div class="team-social">
-              <a href="#" aria-label="Maryam Umer on LinkedIn" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5ZM.5 8h4V23H.5Zm7.5 0h3.8v2.05h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V23h-4v-7.6c0-1.8-.03-4.12-2.5-4.12-2.5 0-2.9 1.96-2.9 3.99V23H8Z"/></svg></a>
-              <a href="#" aria-label="Maryam Umer on Instagram" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07Zm0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0Z"/></svg></a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 16. PARTNERS (logo strip) ========== -->
-    <section class="section section-alt" id="partners">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow">Our Allies</p>
-          <h2>Partners</h2>
-        </div>
-        <div class="partners-grid">
-          <!-- PLACEHOLDER partner logos: pending real partner logos & logo-usage permission. -->
-          <div class="partner-logo reveal"><img src="images/partners/logo-1.svg" alt="Pet food brand partner placeholder 1" width="120" height="48" loading="lazy"></div>
-          <div class="partner-logo reveal"><img src="images/partners/logo-2.svg" alt="Pet food brand partner placeholder 2" width="120" height="48" loading="lazy"></div>
-          <div class="partner-logo reveal"><img src="images/partners/logo-3.svg" alt="Veterinary clinic partner placeholder 1" width="120" height="48" loading="lazy"></div>
-          <div class="partner-logo reveal"><img src="images/partners/logo-4.svg" alt="Veterinary clinic partner placeholder 2" width="120" height="48" loading="lazy"></div>
-          <div class="partner-logo reveal"><img src="images/partners/logo-5.svg" alt="NGO partner placeholder 1" width="120" height="48" loading="lazy"></div>
-          <div class="partner-logo reveal"><img src="images/partners/logo-6.svg" alt="NGO partner placeholder 2" width="120" height="48" loading="lazy"></div>
-          <div class="partner-logo reveal"><img src="images/partners/logo-7.svg" alt="Corporate sponsor placeholder 1" width="120" height="48" loading="lazy"></div>
-          <div class="partner-logo reveal"><img src="images/partners/logo-8.svg" alt="Corporate sponsor placeholder 2" width="120" height="48" loading="lazy"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 17. FAQ ACCORDION ========== -->
-    <section class="section" id="faq">
-      <div class="container container-narrow">
-        <div class="section-head reveal">
-          <p class="eyebrow">Questions</p>
-          <h2>Frequently Asked Questions</h2>
-        </div>
-        <div class="accordion reveal" id="faqAccordion">
-          <div class="accordion-item">
-            <h3 class="accordion-header">
-              <button class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-1" id="faq-button-1">
-                How can I donate?
-                <span class="accordion-icon" aria-hidden="true"></span>
-              </button>
-            </h3>
-            <div class="accordion-panel" id="faq-panel-1" role="region" aria-labelledby="faq-button-1" hidden>
-              <p>Use the Donate section above; choose a preset amount or enter a custom amount, then complete payment via the processor shown. In this demo build the button opens a confirmation — on a live deployment it links to Stripe / PayPal / JazzCash.</p>
-            </div>
-          </div>
-          <div class="accordion-item">
-            <h3 class="accordion-header">
-              <button class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-2" id="faq-button-2">
-                Can I adopt an animal?
-                <span class="accordion-icon" aria-hidden="true"></span>
-              </button>
-            </h3>
-            <div class="accordion-panel" id="faq-panel-2" role="region" aria-labelledby="faq-button-2" hidden>
-              <p>Yes — visit the Adoption program section or contact us directly to start the process, which includes a home visit to make sure the match is right.</p>
-            </div>
-          </div>
-          <div class="accordion-item">
-            <h3 class="accordion-header">
-              <button class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-3" id="faq-button-3">
-                Can I volunteer?
-                <span class="accordion-icon" aria-hidden="true"></span>
-              </button>
-            </h3>
-            <div class="accordion-panel" id="faq-panel-3" role="region" aria-labelledby="faq-button-3" hidden>
-              <p>Absolutely — fill out the Volunteer form and our coordinator will reach out within 3–5 business days with training and scheduling details.</p>
-            </div>
-          </div>
-          <div class="accordion-item">
-            <h3 class="accordion-header">
-              <button class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-4" id="faq-button-4">
-                Where are shelters located?
-                <span class="accordion-icon" aria-hidden="true"></span>
-              </button>
-            </h3>
-            <div class="accordion-panel" id="faq-panel-4" role="region" aria-labelledby="faq-button-4" hidden>
-              <p>We currently operate 25 shelters across 40 cities; see the Contact section for the nearest location and visiting hours.</p>
-            </div>
-          </div>
-          <div class="accordion-item">
-            <h3 class="accordion-header">
-              <button class="accordion-trigger" aria-expanded="false" aria-controls="faq-panel-5" id="faq-button-5">
-                Can I sponsor an animal?
-                <span class="accordion-icon" aria-hidden="true"></span>
-              </button>
-            </h3>
-            <div class="accordion-panel" id="faq-panel-5" role="region" aria-labelledby="faq-button-5" hidden>
-              <p>Yes, monthly sponsorship is available — contact us for details on specific animals needing sponsors and the quarterly impact report you'll receive.</p>
-            </div>
+        <div class="hero__controls-group hero__controls-group--extras">
+          <button type="button" id="btn-fav" class="iconbtn" aria-label="Add to favorites" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-8.6C1 8.4 2.8 5 6 5c2 0 3.4 1.2 4 2.5 0.6-1.3 2-2.5 4-2.5 3.2 0 5 3.4 3.3 6.4C19 15.6 12 20 12 20z"/></svg>
+          </button>
+          <button type="button" id="btn-queue" class="iconbtn" aria-label="Show play queue" aria-expanded="false" aria-controls="queue-panel">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/><path d="M18 15l3 2-3 2v-4z"/></svg>
+          </button>
+          <button type="button" id="btn-mini" class="iconbtn" aria-label="Toggle mini player">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>
+          </button>
+          <div class="volume">
+            <button type="button" id="btn-mute" class="iconbtn" aria-label="Mute">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l4 3V7L7 10H4z"/><path d="M15 8.5a5 5 0 0 1 0 7M17.5 6a9 9 0 0 1 0 12"/></svg>
+            </button>
+            <input type="range" id="volume" class="range range--volume" min="0" max="100" step="1" value="80" aria-label="Volume">
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ========== 18. CONTACT + MAP + FORM ========== -->
-    <section class="section section-alt" id="contact">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow">Get In Touch</p>
-          <h2>Contact Us</h2>
-        </div>
-        <div class="contact-grid">
-          <div class="contact-info reveal">
-            <div class="contact-card">
-              <span class="contact-icon" aria-hidden="true">📍</span>
-              <div>
-                <h3>Visit Us</h3>
-                <p>Shabab's Organization, Animal Welfare Center, Islamabad, Pakistan</p>
-              </div>
-            </div>
-            <div class="contact-card">
-              <span class="contact-icon" aria-hidden="true">📞</span>
-              <div>
-                <h3>Call Us</h3>
-                <!-- [TO BE PROVIDED BY CLIENT] -->
-                <p>[TO BE PROVIDED BY CLIENT]</p>
-              </div>
-            </div>
-            <div class="contact-card">
-              <span class="contact-icon" aria-hidden="true">✉️</span>
-              <div>
-                <h3>Email Us</h3>
-                <!-- [TO BE PROVIDED BY CLIENT] -->
-                <p>[TO BE PROVIDED BY CLIENT]</p>
-              </div>
-            </div>
-            <div class="contact-card">
-              <span class="contact-icon" aria-hidden="true">🕒</span>
-              <div>
-                <h3>Working Hours</h3>
-                <!-- [TO BE PROVIDED BY CLIENT] -->
-                <p>Mon–Sat · [TO BE PROVIDED BY CLIENT]</p>
-              </div>
-            </div>
+    <!-- ============ Audio visualizer (P2) ============ -->
+    <canvas id="visualizer" class="visualizer" width="640" height="72" aria-hidden="true"></canvas>
 
-            <div class="map-wrap">
-              <!-- Basic Google Maps embed (no API key required) — centered on Islamabad, Pakistan. -->
-              <iframe title="Map to Shabab's Organization in Islamabad" src="https://www.google.com/maps?q=Islamabad,%20Pakistan&output=embed" width="100%" height="300" style="border:0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
-            </div>
-          </div>
-
-          <!-- Contact form → Formspree. Replace formspreeId before deployment. -->
-          <form id="contactForm" class="glass-form reveal" novalidate data-endpoint="https://formspree.io/f/YOUR_FORM_ID">
-            <h3>Send a Message</h3>
-            <div class="form-field">
-              <label for="cName">Name <span aria-hidden="true">*</span></label>
-              <input type="text" id="cName" name="name" autocomplete="name" required>
-              <p class="form-error" aria-live="polite"></p>
-            </div>
-            <div class="form-field">
-              <label for="cEmail">Email <span aria-hidden="true">*</span></label>
-              <input type="email" id="cEmail" name="email" autocomplete="email" required>
-              <p class="form-error" aria-live="polite"></p>
-            </div>
-            <div class="form-field">
-              <label for="cSubject">Subject <span aria-hidden="true">*</span></label>
-              <input type="text" id="cSubject" name="subject" required>
-              <p class="form-error" aria-live="polite"></p>
-            </div>
-            <div class="form-field">
-              <label for="cMessage">Message <span aria-hidden="true">*</span></label>
-              <textarea id="cMessage" name="message" rows="5" required></textarea>
-              <p class="form-error" aria-live="polite"></p>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn btn-royal btn-lg" data-ripple>Send Message</button>
-              <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
-            </div>
-          </form>
-        </div>
+    <!-- ============ Playlist ============ -->
+    <section class="playlist" id="playlist" aria-label="Playlist">
+      <div class="playlist__head">
+        <h2 id="playlist-title">Playlist</h2>
+        <p class="playlist__count" id="playlist-count" aria-live="polite">15 songs</p>
       </div>
+      <p class="playlist__empty" id="playlist-empty" hidden>No songs match your search.</p>
+      <ul class="songlist" id="songlist"></ul>
     </section>
   </main>
 
-  <!-- ========== 19. FOOTER ========== -->
-  <footer class="footer" id="footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="brand" href="#home" aria-label="Shabab's Organization — back to top">
-          <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M8.5 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm7 0a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM3.3 15.8c1.4-1.2 3.6-1.1 4.9.3 1.5 1.5 2.9 3.2 3.8 3.2s2.3-1.7 3.8-3.2c1.3-1.4 3.5-1.5 4.9-.3 1.8 1.5 1.8 4.1 0 5.6-1.4 1.2-3.4 1.1-4.7-.2-1.2-1.2-2.4-2.2-4-2.2s-2.8 1-4 2.2c-1.3 1.3-3.3 1.4-4.7.2-1.8-1.5-1.8-4.1 0-5.6Z"/></svg></span>
-          <span class="brand-text">Shabab's <strong>Organization</strong></span>
-        </a>
-        <p>Rescuing, protecting, and rehoming animals in need across Pakistan since 2011.</p>
-        <div class="footer-social" aria-label="Social media">
-          <a href="#" aria-label="Facebook" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46H15.2c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12Z"/></svg></a>
-          <a href="#" aria-label="Instagram" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07Zm0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.41-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0Z"/></svg></a>
-          <a href="#" aria-label="X (Twitter)" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.46l8.6-9.83L0 1.15h7.59l5.24 6.93ZM17.61 20.64h2.04L6.49 3.24H4.3Z"/></svg></a>
-          <a href="#" aria-label="YouTube" data-ripple><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.51 3.55 12 3.55 12 3.55s-7.51 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.87.5 9.38.5 9.38.5s7.51 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81ZM9.55 15.57V8.43L15.82 12Z"/></svg></a>
-        </div>
-      </div>
+  <!-- ============ Queue panel (P2) ============ -->
+  <aside class="queue" id="queue-panel" aria-label="Up next" hidden>
+    <div class="queue__head">
+      <h2>Up next</h2>
+      <button type="button" id="btn-queue-close" class="iconbtn" aria-label="Close queue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ol class="queuelist" id="queuelist"></ol>
+    <p class="queue__hint">Drag playlist rows to reorder the queue.</p>
+  </aside>
 
-      <nav class="footer-col" aria-label="Quick links">
-        <h4>Quick Links</h4>
-        <ul>
-          <li><a href="#programs">Programs</a></li>
-          <li><a href="#donate">Donate</a></li>
-          <li><a href="#volunteer">Volunteer</a></li>
-          <li><a href="#stories">Gallery</a></li>
-          <li><a href="#events">Events</a></li>
-        </ul>
-      </nav>
-
-      <nav class="footer-col" aria-label="Legal links">
-        <h4>Legal</h4>
-        <ul>
-          <!-- Legal pages are placeholders — link targets pending. -->
-          <li><a href="#">Privacy Policy</a></li>
-          <li><a href="#">Terms of Service</a></li>
-        </ul>
-      </nav>
-
-      <div class="footer-col">
-        <h4>Newsletter</h4>
-        <p>Monthly rescue updates and adoption alerts — no spam.</p>
-        <!-- Newsletter form → Formspree. Replace formspreeId before deployment. -->
-        <form id="newsletterForm" class="newsletter-form" novalidate data-endpoint="https://formspree.io/f/YOUR_FORM_ID">
-          <label class="sr-only" for="nEmail">Email address</label>
-          <div class="newsletter-row">
-            <input type="email" id="nEmail" name="email" placeholder="Your email" autocomplete="email" required>
-            <button type="submit" class="btn btn-coral" data-ripple>Join</button>
-          </div>
-          <p class="form-status" id="newsletterStatus" role="status" aria-live="polite"></p>
-        </form>
+  <!-- ============ Mini player (P2) ============ -->
+  <div class="miniplayer" id="miniplayer" hidden>
+    <img id="mini-cover" class="miniplayer__cover" src="assets/covers/song_001.svg" alt="" width="44" height="44">
+    <div class="miniplayer__meta">
+      <p id="mini-title" class="miniplayer__title">Neon Skyline</p>
+      <div class="miniplayer__progress">
+        <span id="mini-time" class="miniplayer__time">0:00 / 0:00</span>
       </div>
     </div>
-
-    <div class="footer-bottom container">
-      <!-- Year populated dynamically via JS (new Date().getFullYear()) -->
-      <p>© <span id="year">2026</span> Shabab's Organization. All rights reserved. Made with ❤️ for every animal.</p>
-    </div>
-  </footer>
-
-  <!-- ========== BACK TO TOP ========== -->
-  <button id="backToTop" class="back-to-top" aria-label="Back to top">↑</button>
-
-  <!-- ========== THANK-YOU MODAL (demo donation confirmation) ========== -->
-  <div class="modal-backdrop" id="modalBackdrop" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" id="modalClose" aria-label="Close confirmation">&times;</button>
-      <div class="modal-icon" aria-hidden="true">🎉</div>
-      <h3 id="modalTitle">Thank You!</h3>
-      <p id="modalText">Your generosity will save lives.</p>
-      <button class="btn btn-royal" id="modalOk">Wonderful</button>
-    </div>
+    <button type="button" id="mini-play" class="iconbtn" aria-label="Play">
+      <svg class="ico-play" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+      <svg class="ico-pause" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+    </button>
+    <button type="button" id="mini-close" class="iconbtn" aria-label="Exit mini player">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
   </div>
 
-  <script src="script.js"></script>
+  <!-- ============ Toasts (P2) ============ -->
+  <div class="toasts" id="toasts" aria-live="polite" aria-label="Notifications"></div>
+
+  <!-- ============ Help overlay (P2: keyboard shortcuts) ============ -->
+  <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
+    <div class="dialog__head">
+      <h2 id="help-title">Keyboard shortcuts</h2>
+      <button type="button" id="btn-help-close" class="iconbtn" aria-label="Close help">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <table class="shortcuts" aria-label="Keyboard shortcuts">
+      <tbody>
+        <tr><th scope="row">Space</th><td>Play / pause</td></tr>
+        <tr><th scope="row">← / →</th><td>Seek −5s / +5s</td></tr>
+        <tr><th scope="row">↑ / ↓</th><td>Volume +5% / −5%</td></tr>
+        <tr><th scope="row">F</th><td>Toggle favorite</td></tr>
+        <tr><th scope="row">N</th><td>Next song</td></tr>
+        <tr><th scope="row">P</th><td>Previous song</td></tr>
+        <tr><th scope="row">R</th><td>Cycle repeat mode</td></tr>
+        <tr><th scope="row">S</th><td>Toggle shuffle</td></tr>
+        <tr><th scope="row">M</th><td>Toggle mini player</td></tr>
+        <tr><th scope="row">U</th><td>Upload songs</td></tr>
+        <tr><th scope="row">/</th><td>Focus search</td></tr>
+        <tr><th scope="row">?</th><td>Show this help</td></tr>
+      </tbody>
+    </table>
+  </dialog>
+
+  <!-- ============ Custom playlists dialog (P2) ============ -->
+  <dialog id="playlists-dialog" class="dialog" aria-labelledby="playlists-title">
+    <div class="dialog__head">
+      <h2 id="playlists-title">Custom playlists</h2>
+      <button type="button" id="btn-playlists-close" class="iconbtn" aria-label="Close playlists">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="playlist-create-form" class="create-form">
+      <label for="playlist-name-input">New playlist name</label>
+      <div class="create-form__row">
+        <input id="playlist-name-input" type="text" maxlength="40" placeholder="e.g. Late-night drive" required>
+        <button type="submit" class="btn btn--primary">Create</button>
+      </div>
+    </form>
+    <p class="playlists__hint">While a custom playlist is open, clicking a song's heart adds it to that playlist instead of favorites.</p>
+    <ul class="playlists" id="playlists-list"></ul>
+  </dialog>
+
+  <!-- ============ Hidden audio element ============ -->
+  <audio id="audio" preload="metadata"></audio>
+
+  <!-- ============ Module bootstrap only — no app logic inline ============ -->
+  <script src="data/songs.js"></script>
+  <script src="js/storageManager.js"></script>
+  <script src="js/themeManager.js"></script>
+  <script src="js/audioController.js"></script>
+  <script src="js/searchManager.js"></script>
+  <script src="js/playlistManager.js"></script>
+  <script src="js/uiController.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
