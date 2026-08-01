@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="DARKNESS — a dark, glassmorphic web music player. Built with vanilla JavaScript, no backend.">
+  <title>DARKNESS — Web Music Player</title>
+  <link rel="icon" href="assets/icons/spark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="dark">
+
+  <a class="skip-link" href="#playlist">Skip to playlist</a>
+
+  <!-- ============ Background layer ============ -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-blob bg-blob--a"></div>
+    <div class="bg-blob bg-blob--b"></div>
+    <div class="bg-blob bg-blob--c"></div>
+    <div class="bg-noise"></div>
+  </div>
+
+  <!-- ============ Visually-hidden live region for playback announcements ============ -->
+  <p class="sr-only" aria-live="polite" id="aria-live" role="status"></p>
+
+  <!-- ============ Top navigation ============ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__logo" aria-label="DARKNESS home">
+      <span class="topbar__logo-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>
+      </span>
+      <span class="topbar__title">DARKNESS</span>
+    </div>
+
+    <div class="search" role="search">
+      <svg class="search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M20 20l-4-4"/></svg>
+      <label class="sr-only" for="search-input">Search songs</label>
+      <input id="search-input" class="search__input" type="search" placeholder="Search songs, artists, albums…" autocomplete="off" aria-describedby="search-hint">
+      <span id="search-hint" class="sr-only">Results are filtered as you type.</span>
+    </div>
+
+    <nav class="topnav" aria-label="Playlist views and settings">
+      <button type="button" id="btn-playlists" class="iconbtn" aria-label="Open custom playlists" aria-haspopup="dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/><path d="M18 15l3 2-3 2v-4z"/></svg>
+      </button>
+      <button type="button" id="btn-fav-filter" class="iconbtn iconbtn--active" aria-label="Show favorite songs only" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-8.6C1 8.4 2.8 5 6 5c2 0 3.4 1.2 4 2.5 0.6-1.3 2-2.5 4-2.5 3.2 0 5 3.4 3.3 6.4C19 15.6 12 20 12 20z"/></svg>
+      </button>
+      <button type="button" id="btn-theme" class="iconbtn" aria-label="Change theme" aria-haspopup="menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/><path d="M12 8v4l3 2"/></svg>
+      </button>
+      <button type="button" id="btn-help" class="iconbtn" aria-label="Show keyboard shortcuts help" aria-haspopup="dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-1 .4-1.4 1-1.4 2.2"/><circle cx="12" cy="17.5" r="0.9"/></svg>
+      </button>
+      <button type="button" id="btn-upload" class="btn btn--upload" aria-label="Upload your own songs">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <span>Upload</span>
+      </button>
+      <input type="file" id="file-input" class="sr-only" accept="audio/*" multiple>
+      <div class="avatar" aria-hidden="true">D</div>
+    </nav>
+  </header>
+
+  <!-- Theme picker (collapsed menu, opened by the theme button) -->
+  <section id="theme-menu" class="theme-menu popover" aria-label="Theme picker" hidden>
+    <p class="popover__title">Choose a theme</p>
+    <div class="theme-swatches" role="radiogroup" aria-label="Color theme">
+      <button type="button" class="theme-swatch" data-theme-value="dark"  role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--dark"></span>Dark</button>
+      <button type="button" class="theme-swatch" data-theme-value="light" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--light"></span>Light</button>
+      <button type="button" class="theme-swatch" data-theme-value="cyber" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--cyber"></span>Cyber</button>
+      <button type="button" class="theme-swatch" data-theme-value="purple" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--purple"></span>Purple</button>
+      <button type="button" class="theme-swatch" data-theme-value="ocean" role="radio" aria-checked="false"><span class="theme-swatch__dot theme-swatch__dot--ocean"></span>Ocean</button>
+    </div>
+  </section>
+
+  <!-- ============ Hero player ============ -->
+  <main class="player" id="player">
+    <section class="hero" aria-label="Now playing">
+      <div class="hero__cover-wrap">
+        <img id="cover" class="hero__cover" src="assets/covers/song_001.svg" alt="Album cover for the current song" width="280" height="280">
+        <div class="hero__disc-shadow" aria-hidden="true"></div>
+      </div>
+
+      <div class="hero__meta">
+        <h1 id="now-title" class="hero__title">Neon Skyline</h1>
+        <p id="now-artist" class="hero__artist">The Void Signal — Midnight Frequencies</p>
+      </div>
+
+      <div class="hero__progress">
+        <span id="time-current" class="time">0:00</span>
+        <div class="range-wrap">
+          <input type="range" id="seek" class="range range--seek" min="0" max="100" step="0.1" value="0" aria-label="Seek position">
+          <div class="range__track" aria-hidden="true"><div class="range__fill" id="seek-fill"></div></div>
+        </div>
+        <span id="time-total" class="time">0:00</span>
+      </div>
+
+      <div class="hero__controls">
+        <div class="hero__controls-group hero__controls-group--modes">
+          <button type="button" id="btn-shuffle" class="iconbtn" aria-label="Shuffle: off" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h2l10 8h6M3 16h2l2.4-1.9M17 6h4v4M15.4 9.9L21 5v4l-5.6 4.9"/><path d="M3 8h2l3.4 2.7"/></svg>
+          </button>
+          <button type="button" id="btn-repeat" class="iconbtn" aria-label="Repeat: off" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V7a2 2 0 0 1 2-2h12M20 15v2a2 2 0 0 1-2 2H6"/><path d="M17 3l4 4-4 4M7 21l-4-4 4-4"/></svg>
+          </button>
+        </div>
+        <div class="hero__controls-group hero__controls-group--transport">
+          <button type="button" id="btn-prev" class="iconbtn" aria-label="Previous song">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14l-9-7 9-7zM5 5h3v14H5z"/></svg>
+          </button>
+          <button type="button" id="btn-play" class="iconbtn playbtn" aria-label="Play">
+            <svg class="ico-play" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+            <svg class="ico-pause" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          </button>
+          <button type="button" id="btn-next" class="iconbtn" aria-label="Next song">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14l9-7-9-7zM16 5h3v14h-3z"/></svg>
+          </button>
+        </div>
+        <div class="hero__controls-group hero__controls-group--extras">
+          <button type="button" id="btn-fav" class="iconbtn" aria-label="Add to favorites" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-8.6C1 8.4 2.8 5 6 5c2 0 3.4 1.2 4 2.5 0.6-1.3 2-2.5 4-2.5 3.2 0 5 3.4 3.3 6.4C19 15.6 12 20 12 20z"/></svg>
+          </button>
+          <button type="button" id="btn-queue" class="iconbtn" aria-label="Show play queue" aria-expanded="false" aria-controls="queue-panel">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/><path d="M18 15l3 2-3 2v-4z"/></svg>
+          </button>
+          <button type="button" id="btn-mini" class="iconbtn" aria-label="Toggle mini player">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>
+          </button>
+          <div class="volume">
+            <button type="button" id="btn-mute" class="iconbtn" aria-label="Mute">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l4 3V7L7 10H4z"/><path d="M15 8.5a5 5 0 0 1 0 7M17.5 6a9 9 0 0 1 0 12"/></svg>
+            </button>
+            <input type="range" id="volume" class="range range--volume" min="0" max="100" step="1" value="80" aria-label="Volume">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Audio visualizer (P2) ============ -->
+    <canvas id="visualizer" class="visualizer" width="640" height="72" aria-hidden="true"></canvas>
+
+    <!-- ============ Playlist ============ -->
+    <section class="playlist" id="playlist" aria-label="Playlist">
+      <div class="playlist__head">
+        <h2 id="playlist-title">Playlist</h2>
+        <p class="playlist__count" id="playlist-count" aria-live="polite">15 songs</p>
+      </div>
+      <p class="playlist__empty" id="playlist-empty" hidden>No songs match your search.</p>
+      <ul class="songlist" id="songlist"></ul>
+    </section>
+  </main>
+
+  <!-- ============ Queue panel (P2) ============ -->
+  <aside class="queue" id="queue-panel" aria-label="Up next" hidden>
+    <div class="queue__head">
+      <h2>Up next</h2>
+      <button type="button" id="btn-queue-close" class="iconbtn" aria-label="Close queue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ol class="queuelist" id="queuelist"></ol>
+    <p class="queue__hint">Drag playlist rows to reorder the queue.</p>
+  </aside>
+
+  <!-- ============ Mini player (P2) ============ -->
+  <div class="miniplayer" id="miniplayer" hidden>
+    <img id="mini-cover" class="miniplayer__cover" src="assets/covers/song_001.svg" alt="" width="44" height="44">
+    <div class="miniplayer__meta">
+      <p id="mini-title" class="miniplayer__title">Neon Skyline</p>
+      <div class="miniplayer__progress">
+        <span id="mini-time" class="miniplayer__time">0:00 / 0:00</span>
+      </div>
+    </div>
+    <button type="button" id="mini-play" class="iconbtn" aria-label="Play">
+      <svg class="ico-play" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+      <svg class="ico-pause" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+    </button>
+    <button type="button" id="mini-close" class="iconbtn" aria-label="Exit mini player">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <!-- ============ Toasts (P2) ============ -->
+  <div class="toasts" id="toasts" aria-live="polite" aria-label="Notifications"></div>
+
+  <!-- ============ Help overlay (P2: keyboard shortcuts) ============ -->
+  <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
+    <div class="dialog__head">
+      <h2 id="help-title">Keyboard shortcuts</h2>
+      <button type="button" id="btn-help-close" class="iconbtn" aria-label="Close help">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <table class="shortcuts" aria-label="Keyboard shortcuts">
+      <tbody>
+        <tr><th scope="row">Space</th><td>Play / pause</td></tr>
+        <tr><th scope="row">← / →</th><td>Seek −5s / +5s</td></tr>
+        <tr><th scope="row">↑ / ↓</th><td>Volume +5% / −5%</td></tr>
+        <tr><th scope="row">F</th><td>Toggle favorite</td></tr>
+        <tr><th scope="row">N</th><td>Next song</td></tr>
+        <tr><th scope="row">P</th><td>Previous song</td></tr>
+        <tr><th scope="row">R</th><td>Cycle repeat mode</td></tr>
+        <tr><th scope="row">S</th><td>Toggle shuffle</td></tr>
+        <tr><th scope="row">M</th><td>Toggle mini player</td></tr>
+        <tr><th scope="row">U</th><td>Upload songs</td></tr>
+        <tr><th scope="row">/</th><td>Focus search</td></tr>
+        <tr><th scope="row">?</th><td>Show this help</td></tr>
+      </tbody>
+    </table>
+  </dialog>
+
+  <!-- ============ Custom playlists dialog (P2) ============ -->
+  <dialog id="playlists-dialog" class="dialog" aria-labelledby="playlists-title">
+    <div class="dialog__head">
+      <h2 id="playlists-title">Custom playlists</h2>
+      <button type="button" id="btn-playlists-close" class="iconbtn" aria-label="Close playlists">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="playlist-create-form" class="create-form">
+      <label for="playlist-name-input">New playlist name</label>
+      <div class="create-form__row">
+        <input id="playlist-name-input" type="text" maxlength="40" placeholder="e.g. Late-night drive" required>
+        <button type="submit" class="btn btn--primary">Create</button>
+      </div>
+    </form>
+    <p class="playlists__hint">While a custom playlist is open, clicking a song's heart adds it to that playlist instead of favorites.</p>
+    <ul class="playlists" id="playlists-list"></ul>
+  </dialog>
+
+  <!-- ============ Hidden audio element ============ -->
+  <audio id="audio" preload="metadata"></audio>
+
+  <!-- ============ Module bootstrap only — no app logic inline ============ -->
+  <script src="data/songs.js"></script>
+  <script src="js/storageManager.js"></script>
+  <script src="js/themeManager.js"></script>
+  <script src="js/audioController.js"></script>
+  <script src="js/searchManager.js"></script>
+  <script src="js/playlistManager.js"></script>
+  <script src="js/uiController.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
